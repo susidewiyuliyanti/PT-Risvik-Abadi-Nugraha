@@ -21,7 +21,7 @@ export function Navbar() {
           href="#"
           className="flex shrink-0 items-center gap-3 text-slate-900 focus:outline-none"
         >
-          <RanLogo className="h-9 w-9 shrink-0" tone="dark" />
+          <RanLogo className="h-11 w-11 shrink-0" tone="dark" />
           <span className="font-display text-sm font-bold tracking-tight text-slate-950 whitespace-nowrap sm:text-base">
             {COMPANY_INFO.name}
           </span>

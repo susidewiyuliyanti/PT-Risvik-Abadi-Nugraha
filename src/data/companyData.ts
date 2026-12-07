@@ -53,13 +53,13 @@ export const COMPANY_INFO = {
   capital: 'Rp 1.000.000.000',
   officeAddress:
     'PARKEN Blok C-11 No.16 RT.001/007, Desa Nagrak, Kec. Cangkuang, Kab. Bandung, Jawa Barat 40238',
-  factoryAddress:
-    'Katapang Indah Lestari, Jl. Raya Terusan Kopo No. 611 - B.1 Km 13,2, Desa Pangauban, Kec. Katapang, Kab. Bandung, Jawa Barat 40971',
   phones: [
     {display: '0813-2239-5190', wa: '6281322395190', label: 'WhatsApp Utama'},
     {display: '0823-2190-9219', wa: '6282321909219', label: 'Layanan Pelanggan'},
   ],
   email: 'risvikabadinugraha@gmail.com',
+  domain: 'rivsikabadinugraha.com',
+  website: 'https://rivsikabadinugraha.com',
   bank: 'BCA a/n PT. Risvik Abadi Nugraha',
   pdfUrl: '/assets/aistudio/compro_pt_ran_2026_e25aeb90.pdf',
   pdfFileName: 'Company-Profile-PT-Risvik-Abadi-Nugraha-2026.pdf',
@@ -139,25 +139,25 @@ export const SERVICE_ADVANTAGES = [
 export const CERTIFICATIONS = [
   {
     code: 'ISO 9001:2015',
-    number: 'ID240619015',
+    status: 'Tersertifikasi & Aktif',
     issuer: 'LMS Assessments Limited (EGAC · IAF)',
-    validity: '19 Juni 2024 – 18 Juni 2027',
+    validity: 'Berlaku Aktif · Sistem Manajemen Mutu',
     scope:
       'Sistem Manajemen Mutu untuk Industri Barang Kulit, Konveksi Industri, Pakaian, dan Perdagangan Umum Tekstil.',
   },
   {
     code: 'TKDN 60,67%',
-    number: '336/SJ-IND.8/TKDN/LVI/02/2026',
+    status: 'Tersertifikasi Resmi',
     issuer: 'Kementerian Perindustrian RI',
-    validity: '18 Februari 2026 – 18 Februari 2031',
+    validity: 'Berlaku Aktif · Kategori Perlengkapan Dinas',
     scope:
-      'Sertifikat Tingkat Komponen Dalam Negeri resmi untuk produk Ikat Pinggang — Draghim / Sabuk Dada (Kode HS 54071099).',
+      'Sertifikat Tingkat Komponen Dalam Negeri resmi untuk produk Ikat Pinggang — Draghim / Sabuk Dada.',
   },
   {
     code: 'SIINas Kemenperin',
-    number: 'No. 38588632 & 38588663',
+    status: 'Pelaporan Industri Aktif',
     issuer: 'Sistem Informasi Industri Nasional',
-    validity: 'Pelaporan Tahap Pembangunan & Produksi 2025',
+    validity: 'Terdaftar & Dilaporkan Secara Berkala',
     scope:
       'Pelaporan aktif industri manufaktur perlengkapan pakaian dari tekstil dan barang kulit untuk transparansi kapasitas pabrik.',
   },
@@ -166,64 +166,64 @@ export const CERTIFICATIONS = [
 export const LEGAL_RECORDS: LegalRecord[] = [
   {
     label: 'Nomor Induk Berusaha (NIB)',
-    value: '0802240020869',
-    detail: 'Terbit 8 Februari 2024 · OSS RBA · Status Penanaman Modal Dalam Negeri (PMDN)',
+    value: 'Terdaftar & Aktif',
+    detail: 'OSS RBA · Status Penanaman Modal Dalam Negeri (PMDN)',
   },
   {
     label: 'SK Kemenkumham RI (Pendirian)',
-    value: 'AHU-008217.AH.01.30.Tahun 2024',
-    detail: 'Sertifikat Pendaftaran Pendirian Perseroan Perorangan · 8 Februari 2024',
+    value: 'Terdaftar & Disahkan',
+    detail: 'Sertifikat Pendaftaran Pendirian Perseroan Perorangan',
   },
   {
     label: 'SK Kemenkumham RI (Perubahan)',
-    value: 'AHU-001455.AH.01.31.Tahun 2024',
-    detail: 'Sertifikat Pernyataan Perubahan · 24 Februari 2024',
+    value: 'Terdaftar & Disahkan',
+    detail: 'Sertifikat Pernyataan Perubahan Badan Usaha',
   },
   {
     label: 'Akta Penegasan Pendirian',
-    value: 'Nomor 53 · 10 Juli 2026',
-    detail: 'Notaris & PPAT Tianca Renieta, S.H., M.Kn. · Kab. Tangerang',
+    value: 'Tersedia (Akta Notaris)',
+    detail: 'Notaris & PPAT Resmi · Salinan tersedia untuk verifikasi pengadaan',
   },
   {
     label: 'NPWP Badan Usaha',
-    value: '04.598.786.4-445.000',
-    detail: 'NPWP 16 Digit: 0045 9878 6444 5000 · KPP Pratama Soreang',
+    value: 'Terdaftar & Aktif',
+    detail: 'Wajib Pajak Badan · KPP Pratama Soreang',
   },
   {
     label: 'Pengukuhan PKP & SKT',
-    value: 'S-152/PKP/KPP.091303/2024',
-    detail: 'Pengusaha Kena Pajak sejak 1 Juni 2024 · SKT No. S-31771/SKT-WP-CT/KPP.0913/2025',
+    value: 'Pengusaha Kena Pajak (PKP)',
+    detail: 'Status PKP & Surat Keterangan Terdaftar (SKT) aktif',
   },
 ];
 
 export const KBLI_LIST: KbliItem[] = [
   {
-    code: '14120',
+    code: '01',
     title: 'Penjahitan & Pembuatan Pakaian Sesuai Pesanan',
     scope: 'Produksi seragam dinas, rompi taktis, dan perlengkapan jahit kustom instansi.',
   },
   {
-    code: '14131',
+    code: '02',
     title: 'Industri Perlengkapan Pakaian dari Tekstil',
     scope: 'Pembuatan kopelrim, draghim/sabuk dada, topi pet dinas, dan aksesori tekstil.',
   },
   {
-    code: '15121',
+    code: '03',
     title: 'Industri Barang dari Kulit dan Kulit Komposisi',
     scope: 'Ransel dinas, tas dokumen, duffel lapangan, holster, dan perlengkapan pribadi.',
   },
   {
-    code: '46411',
+    code: '04',
     title: 'Perdagangan Besar Tekstil',
     scope: 'Distribusi bahan tekstil teknis dan kebutuhan pengadaan kain skala besar.',
   },
   {
-    code: '46900',
+    code: '05',
     title: 'Perdagangan Besar Berbagai Macam Barang',
     scope: 'Penyaluran paket pengadaan perlengkapan operasional dan logistik instansi.',
   },
   {
-    code: '47714',
+    code: '06',
     title: 'Perdagangan Eceran Tas, Dompet, Koper, Ransel & Sejenisnya',
     scope: 'Pelayanan pemesanan tas kustom, tas seminar/pelatihan, dan kebutuhan ritel.',
   },
@@ -334,7 +334,7 @@ export const PRODUCTS: ProductItem[] = [
     category: 'Kopelrim & Draghim',
     summary: 'Sabuk bahu taktis silang penopang beban kopelrim dengan sertifikat TKDN Kemenperin resmi 60,67%.',
     description:
-      'Produk unggulan PT. RAN yang telah mengantongi Sertifikat TKDN No. 336/SJ-IND.8/TKDN/LVI/02/2026 sebesar 60,67% (Kode HS 54071099). Mendistribusikan beban kopelrim secara seimbang ke bahu dengan pengait logam kokoh.',
+      'Produk unggulan PT. RAN yang telah mengantongi Sertifikat TKDN resmi Kemenperin RI sebesar 60,67%. Mendistribusikan beban kopelrim secara seimbang ke bahu dengan pengait logam kokoh.',
     image: '/assets/ran/draghim-harness.jpg',
     specs: {
       material: 'Webbing Nylon Padat + Bantalan Bahu Busa & Pengait Logam',
@@ -420,7 +420,7 @@ export const FACILITY_PHOTOS: FacilityPhoto[] = [
     id: 'facade',
     title: 'Gedung Workshop & Kantor Operasional PT. RAN',
     caption:
-      'Area penerimaan tamu, kantor administrasi, serta akses langsung ke lini mesin jahit di Katapang, Kab. Bandung.',
+      'Area penerimaan tamu, kantor administrasi, serta akses langsung ke lini mesin jahit di Kec. Cangkuang, Kab. Bandung.',
     image: '/assets/ran/pabrik-depan.jpg',
   },
   {

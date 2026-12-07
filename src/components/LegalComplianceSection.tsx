@@ -1,12 +1,8 @@
 import {useState} from 'react';
-import {Award, CheckCircle2, FileText, FileDown} from 'lucide-react';
+import {Award, CheckCircle2, FileText} from 'lucide-react';
 import {CERTIFICATIONS, KBLI_LIST, LEGAL_RECORDS} from '../data/companyData';
 
-interface LegalComplianceSectionProps {
-  onOpenPdfModal: () => void;
-}
-
-export function LegalComplianceSection({onOpenPdfModal}: LegalComplianceSectionProps) {
+export function LegalComplianceSection() {
   const [activeTab, setActiveTab] = useState<'legalitas' | 'kbli'>('legalitas');
 
   return (
@@ -25,15 +21,6 @@ export function LegalComplianceSection({onOpenPdfModal}: LegalComplianceSectionP
               Sistem Informasi Industri Nasional (SIINas), ISO 9001:2015, dan TKDN Kemenperin.
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenPdfModal}
-            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-amber-400/40 bg-amber-500/10 px-5 py-2.5 text-sm font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
-          >
-            <FileDown className="h-4 w-4" />
-            Pratinjau Dokumen Compro 2026
-          </button>
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
@@ -47,8 +34,8 @@ export function LegalComplianceSection({onOpenPdfModal}: LegalComplianceSectionP
                   <span className="font-display text-lg font-bold text-amber-400">{cert.code}</span>
                   <Award className="h-5 w-5 text-amber-400" />
                 </div>
-                <p className="mt-2 font-mono text-xs text-slate-300 tabular-nums">
-                  No. {cert.number}
+                <p className="mt-2 text-xs font-semibold text-emerald-300">
+                  {cert.status}
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-slate-200">{cert.scope}</p>
               </div>
@@ -123,7 +110,7 @@ export function LegalComplianceSection({onOpenPdfModal}: LegalComplianceSectionP
                 <div key={item.code} className="bg-[#0B1B31] p-5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-sm font-bold text-amber-400 tabular-nums">
-                      KBLI {item.code}
+                      Bidang {item.code}
                     </span>
                     <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   </div>

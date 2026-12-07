@@ -1,6 +1,7 @@
 import {useState, useEffect} from 'react';
-import {MapPin, Building2, CreditCard, Maximize2, X} from 'lucide-react';
+import {Building2, CreditCard, Maximize2, X} from 'lucide-react';
 import {COMPANY_INFO, FACILITY_PHOTOS, type FacilityPhoto} from '../data/companyData';
+import {FacilitiesLocationMap} from './FacilitiesLocationMap';
 
 export function FacilitiesSection() {
   const [zoomPhoto, setZoomPhoto] = useState<FacilityPhoto | null>(null);
@@ -70,24 +71,16 @@ export function FacilitiesSection() {
           })}
         </div>
 
-        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+        <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <div className="rounded-lg border border-slate-200 bg-white p-6">
             <div className="flex items-center gap-2.5">
               <Building2 className="h-5 w-5 text-[#0F2744]" />
-              <h3 className="font-display text-base font-bold text-[#091526]">Alamat Kantor</h3>
+              <h3 className="font-display text-base font-bold text-[#091526]">
+                Kantor Perusahaan &amp; Pabrik Produksi
+              </h3>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               {COMPANY_INFO.officeAddress}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-slate-200 bg-white p-6">
-            <div className="flex items-center gap-2.5">
-              <MapPin className="h-5 w-5 text-[#B45309]" />
-              <h3 className="font-display text-base font-bold text-[#091526]">Alamat Pabrik</h3>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              {COMPANY_INFO.factoryAddress}
             </p>
           </div>
 
@@ -103,6 +96,10 @@ export function FacilitiesSection() {
               Uang muka (DP) 50% saat mulai produksi, pelunasan sebelum barang dikirim.
             </p>
           </div>
+        </div>
+
+        <div id="lokasi" className="mt-10">
+          <FacilitiesLocationMap />
         </div>
       </div>
 

@@ -1,20 +1,16 @@
-import {FileDown, ArrowRight, ShieldCheck, MessageCircle} from 'lucide-react';
+import {ArrowRight, ShieldCheck, MessageCircle} from 'lucide-react';
 import {COMPANY_INFO} from '../data/companyData';
-
-interface HeroSectionProps {
-  onOpenPdfModal: () => void;
-}
 
 const PROOF_METRICS = [
   {
     label: 'Pengalaman Manufaktur',
     value: 'Sejak 2005',
-    sub: 'Produksi langsung pabrik Katapang, Bandung',
+    sub: 'Produksi langsung di Cangkuang, Kab. Bandung',
   },
   {
     label: 'Standar Mutu Internasional',
     value: 'ISO 9001:2015',
-    sub: 'Sertifikat No. ID240619015 · Berlaku s.d. 2027',
+    sub: 'Sistem Manajemen Mutu Terakreditasi',
   },
   {
     label: 'Kandungan Lokal Resmi',
@@ -28,7 +24,7 @@ const PROOF_METRICS = [
   },
 ];
 
-export function HeroSection({onOpenPdfModal}: HeroSectionProps) {
+export function HeroSection() {
   const heroWaHref = `https://wa.me/${COMPANY_INFO.phones[0].wa}?text=${encodeURIComponent(
     `Halo ${COMPANY_INFO.name}, saya ingin berkonsultasi mengenai pemesanan produk.`,
   )}`;
@@ -74,15 +70,6 @@ export function HeroSection({onOpenPdfModal}: HeroSectionProps) {
                 Form Penawaran
                 <ArrowRight className="h-4 w-4" />
               </a>
-
-              <button
-                type="button"
-                onClick={onOpenPdfModal}
-                className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
-              >
-                <FileDown className="h-4 w-4 text-[#B45309]" />
-                Compro PDF
-              </button>
             </div>
           </div>
 
@@ -91,17 +78,17 @@ export function HeroSection({onOpenPdfModal}: HeroSectionProps) {
               <div className="aspect-[16/10] w-full overflow-hidden">
                 <img
                   src="/assets/ran/pabrik-depan.jpg"
-                  alt="Workshop dan Lini Produksi PT. Risvik Abadi Nugraha di Katapang, Bandung"
+                  alt="Workshop dan Lini Produksi PT. Risvik Abadi Nugraha di Kec. Cangkuang, Bandung"
                   className="h-full w-full object-cover object-center"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-[#091526] px-5 py-3.5 text-xs text-slate-200">
                 <span className="flex items-center gap-2 font-medium">
                   <ShieldCheck className="h-4 w-4 text-amber-400" />
-                  Fasilitas Produksi Sendiri · Katapang, Kab. Bandung
+                  Fasilitas Produksi Sendiri · Kec. Cangkuang, Kab. Bandung
                 </span>
-                <span className="tabular-nums text-slate-400">
-                  NIB 0802240020869 · PKP Terdaftar
+                <span className="text-slate-400">
+                  Legalitas &amp; PKP Terdaftar Resmi
                 </span>
               </div>
             </div>
