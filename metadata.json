@@ -1,0 +1,6 @@
+{
+  "name": "PT. Risvik Abadi Nugraha — Manufaktur Tas TNI/Polri & Perlengkapan Taktis",
+  "description": "Website resmi PT. Risvik Abadi Nugraha (RAN). Pabrik tas kustom, Tas TNI/Polri, Kopelrim, Draghim (TKDN 60,67%), dan aksesoris dinas tersertifikasi ISO 9001:2015 di Bandung sejak 2005.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
