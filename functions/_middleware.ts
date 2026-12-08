@@ -1,4 +1,4 @@
-const ADMIN_HOSTS = new Set(['admin.rivsikabadinugraha.com', 'ran-admin.pages.dev']);
+const ADMIN_HOSTS = new Set(['admin.rivsikabadinugraha.com', 'admin.risvikabadinugraha.com', 'ran-admin.pages.dev']);
 const ADMIN_EMAIL = 'rivsikabadinugraha@gmail.com';
 
 export const onRequest = async ({ request, next }: any) => {
