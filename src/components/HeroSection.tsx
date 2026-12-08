@@ -1,5 +1,6 @@
 import {ArrowRight, ShieldCheck, MessageCircle} from 'lucide-react';
 import {COMPANY_INFO} from '../data/companyData';
+import {useSiteContent} from '../context/SiteContentContext';
 
 const PROOF_METRICS = [
   {
@@ -25,6 +26,11 @@ const PROOF_METRICS = [
 ];
 
 export function HeroSection() {
+  const cms = useSiteContent();
+  const heroTitle = cms['hero.title'] || 'Manufaktur Tas TNI/Polri & Perlengkapan Dinas Berstandar Mutu Nasional';
+  const heroDescription = cms['hero.description'] || `${COMPANY_INFO.name} memfokuskan produksi tas kustom kedinasan, ransel lapangan, kopelrim, draghim, dan aksesoris operasional di pabrik sendiri dengan kontrol kualitas ketat untuk pengadaan skala kecil maupun massal ke seluruh Indonesia.`;
+  const heroImage = cms['hero.image'] || '/assets/ran/pabrik-depan.jpg';
+  const heroTagline = cms['hero.tagline'] || COMPANY_INFO.tagline;
   const heroWaHref = `https://wa.me/${COMPANY_INFO.phones[0].wa}?text=${encodeURIComponent(
     `Halo ${COMPANY_INFO.name}, saya ingin berkonsultasi mengenai pemesanan produk.`,
   )}`;
@@ -39,17 +45,15 @@ export function HeroSection() {
             </p>
 
             <h1 className="mt-4 font-display text-[clamp(2.15rem,4vw,3.5rem)] leading-[1.1] font-extrabold tracking-tight text-[#091526]">
-              Manufaktur Tas TNI/Polri &amp; Perlengkapan Dinas Berstandar Mutu Nasional
+              {heroTitle}
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              {COMPANY_INFO.name} memfokuskan produksi tas kustom kedinasan, ransel lapangan,
-              kopelrim, draghim, dan aksesoris operasional di pabrik sendiri dengan kontrol kualitas
-              ketat untuk pengadaan skala kecil maupun massal ke seluruh Indonesia.
+              {heroDescription}
             </p>
 
             <blockquote className="mt-5 border-slate-200 text-sm font-medium text-slate-700 italic">
-              &ldquo;{COMPANY_INFO.tagline}&rdquo;
+              &ldquo;{heroTagline}&rdquo;
             </blockquote>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -77,7 +81,7 @@ export function HeroSection() {
             <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
               <div className="aspect-[16/10] w-full overflow-hidden">
                 <img
-                  src="/assets/ran/pabrik-depan.jpg"
+                  src={heroImage}
                   alt="Workshop dan Lini Produksi PT. Risvik Abadi Nugraha di Kec. Cangkuang, Bandung"
                   className="h-full w-full object-cover object-center"
                 />
