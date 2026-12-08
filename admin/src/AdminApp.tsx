@@ -10,14 +10,14 @@ const emptyContent = { content_key:'', content_value:'', content_type:'text' as 
 const emptyCampaign = { name:'', objective:'', channels:['Instagram'] as string[], audience:'', caption:'', asset_url:'', budget:0, start_date:'', end_date:'', status:'Draft' };
 const CHANNELS = ['Instagram','Facebook','TikTok','YouTube','WhatsApp','LinkedIn','Website'];
 
-const RAN_LOGO_URL = 'https://ran-main.pages.dev/assets/aistudio/WhatsApp_Image_2026-12-08_at_00.24.51_45d85be1.png';
+const RAN_LOGO_URL = 'https://risvikabadinugraha.com/assets/aistudio/WhatsApp_Image_2026-12-08_at_00.24.51_45d85be1.png';
 const STATIC_MEDIA = [
   ['pabrik-depan.jpg','Foto pabrik depan'],['lini-jahit.jpg','Lini jahit'],['area-produksi.jpg','Area produksi'],['gudang-polri.jpg','Gudang / pengemasan'],['ruang-rapat.jpg','Ruang rapat'],
   ['ransel-polri.jpg','Ransel POLRI'],['set-tas-polri.jpg','Set tas POLRI'],['ransel-tni-hijau.jpg','Ransel TNI hijau'],['ransel-tni-loreng.jpg','Ransel TNI loreng'],['duffel-tni.jpg','Duffel TNI'],
   ['duffel-horizontal.jpg','Duffel horizontal'],['paket-akpol.jpg','Paket AKPOL'],['draghim-harness.jpg','Draghim harness'],['kopelrim-hitam.jpg','Kopelrim hitam'],['kopelrim-putih.jpg','Kopelrim putih'],
   ['kopelrim-set.jpg','Set kopelrim'],['pouch-tactical.jpg','Pouch tactical'],['ransel-serut-tni.jpg','Ransel serut TNI'],['handuk-tni.jpg','Handuk TNI'],['selimut-tni.jpg','Selimut TNI'],
   ['tas-akpol.jpg','Tas AKPOL'],['tas-dinas-hijau.jpg','Tas dinas hijau'],['veples-tni.jpg','Veples TNI']
-].map(([file,name])=>({key:file,name,url:'https://ran-main.pages.dev/assets/ran/'+file}));
+].map(([file,name])=>({key:file,name,url:'https://risvikabadinugraha.com/assets/ran/'+file}));
 const IMAGE_TARGETS = [
   ['hero.image','Foto utama / banner website'],
   ['facility.image.facade','Fasilitas: Gedung workshop'],['facility.image.sewing-line','Fasilitas: Lini jahit'],['facility.image.machinery','Fasilitas: Area mesin'],['facility.image.warehouse','Fasilitas: Gudang'],['facility.image.meeting-room','Fasilitas: Ruang rapat'],
