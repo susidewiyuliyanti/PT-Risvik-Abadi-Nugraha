@@ -1,6 +1,6 @@
 const ADMIN_EMAIL='risvikabadinugraha@gmail.com';
 const SALT='qchEy-r79YvhIJw33BKApQ';
-const PASSWORD_HASH='tAlAnpq9pjlqy01nYvSaTJHejq_goYAAs6ntKL0tdJY';
+const PASSWORD_HASH='fA_ZysRiCzVssaz_pEO5KXLTDjr4pVFX8eTu2DK6qic';
 const json=(data:unknown,status=200,headers?:HeadersInit)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...(headers||{})}});
 const enc=(s:string)=>new TextEncoder().encode(s);
 const b64=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -10,7 +10,7 @@ async function verifyPassword(password:string){
  const padded=normalized.padEnd(Math.ceil(normalized.length/4)*4,'=');
  const salt=Uint8Array.from(atob(padded),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey('raw',enc(password),'PBKDF2',false,['deriveBits']);
- const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},key,256);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},key,256);
  return b64(new Uint8Array(bits))===PASSWORD_HASH;
 }
 export const onRequest=async({request,env}:any)=>{
