@@ -44,7 +44,7 @@ export interface FaqItem {
 }
 
 export const COMPANY_INFO = {
-  name: 'PT Rivsik Abadi Nugraha',
+  name: 'PT Risvik Abadi Nugraha',
   shortName: 'RAN',
   establishedYear: 2005,
   tagline: 'Kepuasan dan Kenyamanan Pelanggan adalah kebanggaan kami.',
@@ -60,7 +60,7 @@ export const COMPANY_INFO = {
   email: 'risvikabadinugraha@gmail.com',
   domain: 'rivsikabadinugraha.com',
   website: 'https://rivsikabadinugraha.com',
-  bank: 'BCA a/n PT Rivsik Abadi Nugraha',
+  bank: 'BCA a/n PT Risvik Abadi Nugraha',
   pdfUrl: '/assets/aistudio/compro_pt_ran_2026_e25aeb90.pdf',
   pdfFileName: 'Company-Profile-PT-Risvik-Abadi-Nugraha-2026.pdf',
 };
@@ -477,6 +477,6 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Bagaimana sistem pembayaran yang berlaku?',
     answer:
-      'Pembayaran dilakukan dengan uang muka (DP) sebesar 50% sebagai tanda mulai produksi, sedangkan pelunasan sisa 50% diselesaikan sebelum barang dikirim melalui rekening BCA a/n PT Rivsik Abadi Nugraha.',
+      'Pembayaran dilakukan dengan uang muka (DP) sebesar 50% sebagai tanda mulai produksi, sedangkan pelunasan sisa 50% diselesaikan sebelum barang dikirim melalui rekening BCA a/n PT Risvik Abadi Nugraha.',
   },
 ];
