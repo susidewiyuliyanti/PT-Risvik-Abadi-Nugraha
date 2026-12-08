@@ -1,4 +1,4 @@
-# PT Risvik Abadi Nugraha
+# PT Rivsik Abadi Nugraha
 
 Website utama perusahaan dideploy melalui Cloudflare Pages project `ran-main`.
 
