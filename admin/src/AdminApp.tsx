@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, Archive, Building2, ClipboardList, FilePlus2, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, X, Image, Megaphone, Upload, Copy, ExternalLink, RefreshCw, CalendarDays, Wallet, Globe, Save, FileImage } from 'lucide-react';
+import { Activity, Archive, Building2, ClipboardList, FilePlus2, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, X, Image, Megaphone, Upload, Copy, ExternalLink, RefreshCw, CalendarDays, Wallet, Globe, Save, FileImage, Mail } from 'lucide-react';
 
 type RecordItem = { id:number; title:string; category:string; description:string; status:string; created_at:string };
 type ContentItem = { content_key:string; content_value:string; content_type:'text'|'image'|'url'; updated_at:string };
@@ -25,7 +25,7 @@ const IMAGE_TARGETS = [
 ];
 
 export default function AdminApp() {
-  const [tab,setTab] = useState<'overview'|'records'|'content'|'campaigns'>('overview');
+  const [tab,setTab] = useState<'overview'|'records'|'content'|'campaigns'|'email'>('overview');
   const [items,setItems] = useState<RecordItem[]>([]);
   const [content,setContent] = useState<ContentItem[]>([]);
   const [media,setMedia] = useState<MediaItem[]>([]);
@@ -141,6 +141,7 @@ export default function AdminApp() {
     {id:'records',label:'Kelola Data',icon:ClipboardList},
     {id:'content',label:'Konten Website',icon:Image},
     {id:'campaigns',label:'Marketing Campaign',icon:Megaphone},
+    {id:'email',label:'Kelola Email',icon:Mail},
   ] as const;
   if(authChecking)return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',background:'#f4f7fb',fontFamily:'Plus Jakarta Sans, sans-serif',color:'#16324f'}}>Memeriksa sesi administrator...</div>;
   if(!authenticated)return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:20,background:'linear-gradient(135deg,#eef4fb,#f8fafc)',fontFamily:'Plus Jakarta Sans, sans-serif'}}><form onSubmit={doLogin} style={{width:'100%',maxWidth:430,background:'#fff',padding:36,borderRadius:22,boxShadow:'0 20px 60px rgba(15,40,70,.12)',border:'1px solid #e4ebf3'}}><div style={{width:76,height:76,borderRadius:16,display:'grid',placeItems:'center',background:'#fff',border:'1px solid #e4ebf3',padding:8,marginBottom:22}}><img src={RAN_LOGO_URL} alt="Logo PT Risvik Abadi Nugraha" style={{width:'100%',height:'100%',objectFit:'contain'}}/></div><div style={{fontSize:12,fontWeight:800,letterSpacing:1.5,color:'#64748b'}}>PT RISVIK ABADI NUGRAHA</div><h1 style={{fontSize:26,fontWeight:800,color:'#102b46',margin:'8px 0'}}>Admin Panel</h1><p style={{fontSize:14,color:'#64748b',marginBottom:26}}>Masuk menggunakan email administrator yang telah terdaftar.</p><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Email Administrator</label><input type="email" required autoComplete="username" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder="nama@email.com" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,outlineColor:'#2563eb',boxSizing:'border-box'}}/><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Password</label><input type="password" required autoComplete="current-password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} placeholder="Masukkan password" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,boxSizing:'border-box'}}/>{loginError&&<div style={{padding:12,background:'#fef2f2',color:'#b91c1c',borderRadius:9,fontSize:13,marginBottom:16}}>{loginError}</div>}<button disabled={loginBusy} style={{width:'100%',padding:14,border:0,borderRadius:10,background:'#123b63',color:'#fff',fontWeight:800,fontSize:14,cursor:'pointer',opacity:loginBusy ? 0.7 : 1}}>{loginBusy?'Memproses...':'Masuk ke Admin Panel'}</button><p style={{fontSize:12,color:'#94a3b8',marginTop:22,textAlign:'center'}}>Akses terbatas untuk email administrator terdaftar.</p></form></div>;
@@ -152,7 +153,7 @@ export default function AdminApp() {
       <div className="side-bottom"><div className="secure"><ShieldCheck size={18}/><span><b>Akses Terlindungi</b><small>4 akun admin terdaftar</small></span></div><button className="logout" onClick={()=>void doLogout()}><LogOut size={17}/> Keluar</button></div>
     </aside>
     <main className="main">
-      <header className="topbar"><div><span className="eyebrow">PANEL ADMINISTRATOR</span><h1>{tab==='overview'?'Ringkasan Dashboard':tab==='records'?'Kelola Data':' '+(tab==='content'?'Kelola Konten Website':'Marketing Campaign')}</h1><p>Kelola website, materi promosi, dan administrasi PT Risvik Abadi Nugraha.</p></div><div className="user-pill"><div className="avatar">R</div><span><b>Administrator</b><small>4 akun administrator terdaftar</small></span></div></header>
+      <header className="topbar"><div><span className="eyebrow">PANEL ADMINISTRATOR</span><h1>{tab==='overview'?'Ringkasan Dashboard':tab==='records'?'Kelola Data':' '+(tab==='content'?'Kelola Konten Website':tab==='email'?'Kelola Email':'Marketing Campaign')}</h1><p>Kelola website, materi promosi, dan administrasi PT Risvik Abadi Nugraha.</p></div><div className="user-pill"><div className="avatar">R</div><span><b>Administrator</b><small>4 akun administrator terdaftar</small></span></div></header>
       {error&&<div className="error">{error}</div>}{notice&&<div className="notice">{notice}</div>}
       {tab==='overview'&&<><section className="stats">
         <div className="stat-card"><span>Total Data</span><b>{items.length}</b><small><ClipboardList size={14}/> Catatan administrasi</small></div>
@@ -187,6 +188,7 @@ export default function AdminApp() {
           {!STATIC_MEDIA.length&&!media.length&&<div className="empty">Belum ada gambar.</div>}
         </div>
       </section></>}
+      {tab==='email'&&<section className="workspace"><div className="section-head"><div><h2>Kelola Email Perusahaan</h2><p>Daftar alamat email resmi yang disiapkan untuk operasional perusahaan.</p></div><span className="status">Integrasi email belum aktif</span></div><div className="campaign-summary"><div><span>Akun email terdaftar</span><b>3</b></div><div><span>Inbox</span><b>Belum terhubung</b></div><div><span>Pengiriman</span><b>Belum terhubung</b></div></div><div className="content-list">{['support@risvikabadinugraha.com','marketing1@risvikabadinugraha.com','andra@risvikabadinugraha.com'].map(email=><article className="content-row" key={email}><div className="content-kind"><Mail/></div><div className="content-detail"><b>{email}</b><small>Akun operasional · Login admin memakai password admin bersama</small><p>Alamat sudah didaftarkan sebagai akun administrator. Layanan inbox dan pengiriman email belum dihubungkan ke Cloudflare.</p></div></article>)}</div><div className="content-help"><b>Catatan integrasi:</b> Cloudflare saat ini belum dikonfigurasi sebagai layanan mailbox. Agar tombol Inbox, Baca, Balas, dan Kirim benar-benar bekerja, perlu mengaktifkan Email Routing dan Email Sending serta penyimpanan pesan untuk panel ini. Tidak ada email yang dikirim atau diterima melalui halaman ini sebelum integrasi tersebut selesai.</div></section>}
       {tab==='campaigns'&&<section className="workspace">
         <div className="section-head"><div><h2>Marketing Campaign</h2><p>Rencanakan promosi produk, pengadaan instansi, dan pengenalan merek PT RAN.</p></div><button className="primary" onClick={()=>openCampaign()}><Plus size={17}/> Buat Campaign</button></div>
         <div className="campaign-summary"><div><span>Total Campaign</span><b>{campaigns.length}</b></div><div><span>Berjalan</span><b>{runningCampaigns}</b></div><div><span>Total Anggaran</span><b>Rp {campaigns.reduce((n,c)=>n+(Number(c.budget)||0),0).toLocaleString('id-ID')}</b></div></div>
