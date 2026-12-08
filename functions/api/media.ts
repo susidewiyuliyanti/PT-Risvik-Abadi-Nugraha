@@ -17,7 +17,7 @@ export const onRequest = async ({ request, env }: any) => {
     headers.set('Content-Disposition', 'inline');
     return new Response(object.body, { headers });
   }
-  if (!authorized(request)) return json({ error: 'Akses admin ditolak.' }, 403);
+  if (!authorized(request)) return json({ error: 'Sesi admin tidak aktif. Silakan masuk kembali.' }, 403);
   if (request.method === 'GET' && url.searchParams.get('list') === '1') {
     const listed = await env.MEDIA.list({ prefix: 'uploads/', limit: 200, include: ['httpMetadata','customMetadata'] });
     return json({ files: (listed.objects || []).map((o: any) => ({ key: o.key, size: o.size, uploaded: o.uploaded, contentType: o.httpMetadata?.contentType || '', url: '/api/media?key=' + encodeURIComponent(o.key) })) });
