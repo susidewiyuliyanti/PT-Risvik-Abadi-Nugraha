@@ -31,7 +31,7 @@ export const onRequest = async ({ request, env }: any) => {
     if (file.size > 8 * 1024 * 1024) return json({ error: 'Ukuran gambar maksimal 8 MB.' }, 413);
     const clean = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-90) || 'image';
     const key = 'uploads/' + crypto.randomUUID() + '-' + clean;
-    await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type, cacheControl: 'public, max-age=31536000, immutable' }, customMetadata: { originalName: file.name.slice(0,180), uploadedBy: ADMIN_EMAIL } });
+    await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type, cacheControl: 'public, max-age=31536000, immutable' }, customMetadata: { originalName: file.name.slice(0,180), uploadedBy: (request.headers.get('x-admin-authenticated-email') || '').toLowerCase() } });
     return json({ success: true, key, url: '/api/media?key=' + encodeURIComponent(key), name: file.name, size: file.size });
   }
   if (request.method === 'DELETE') {
