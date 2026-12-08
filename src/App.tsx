@@ -13,6 +13,7 @@ import {FacilitiesSection} from './components/FacilitiesSection';
 import {FaqAndContactSection} from './components/FaqAndContactSection';
 import {Footer} from './components/Footer';
 import {FloatingWhatsAppButton} from './components/FloatingWhatsAppButton';
+import {SiteContentProvider} from './context/SiteContentContext';
 
 export default function App() {
   const [selectedQuoteProduct, setSelectedQuoteProduct] = useState('');
@@ -37,6 +38,7 @@ export default function App() {
   };
 
   return (
+    <SiteContentProvider>
     <div className="flex min-h-screen flex-col bg-[#F7F8FA] text-[#0F172A]">
       {gmpQuotaExceeded && (
         <div className="sticky top-0 z-50 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-900 shadow-sm md:text-sm">
@@ -73,5 +75,6 @@ export default function App() {
 
       <FloatingWhatsAppButton />
     </div>
+    </SiteContentProvider>
   );
 }
