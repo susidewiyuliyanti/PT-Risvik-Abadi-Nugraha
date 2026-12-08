@@ -1,5 +1,5 @@
-const ADMIN_EMAIL = 'rivsikabadinugraha@gmail.com';
-const authorized = (request: Request) => ['admin.rivsikabadinugraha.com', 'admin.risvikabadinugraha.com', 'ran-admin.pages.dev'].includes(new URL(request.url).hostname) && (request.headers.get('x-admin-authenticated-email') || '').toLowerCase() === ADMIN_EMAIL;
+const ADMIN_EMAIL = 'risvikabadinugraha@gmail.com';
+const authorized = (request: Request) => ['admin.risvikabadinugraha.com', 'ran-admin.pages.dev'].includes(new URL(request.url).hostname) && (request.headers.get('x-admin-authenticated-email') || '').toLowerCase() === ADMIN_EMAIL;
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const safeKey = (value: string) => value.startsWith('uploads/') && !value.includes('..') && !value.includes('\\') && value.length < 240;
 export const onRequest = async ({ request, env }: any) => {
