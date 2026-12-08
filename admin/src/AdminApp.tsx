@@ -9,13 +9,27 @@ const emptyRecord = { title:'', category:'Umum', description:'', status:'Aktif' 
 const emptyContent = { content_key:'', content_value:'', content_type:'text' as 'text'|'image'|'url' };
 const emptyCampaign = { name:'', objective:'', channels:['Instagram'] as string[], audience:'', caption:'', asset_url:'', budget:0, start_date:'', end_date:'', status:'Draft' };
 const CHANNELS = ['Instagram','Facebook','TikTok','YouTube','WhatsApp','LinkedIn','Website'];
-const API_MEDIA_ORIGIN = 'https://ran-admin.pages.dev';
+
+const RAN_LOGO_URL = 'https://ran-main.pages.dev/assets/aistudio/WhatsApp_Image_2026-12-08_at_00.24.51_45d85be1.png';
+const STATIC_MEDIA = [
+  ['pabrik-depan.jpg','Foto pabrik depan'],['lini-jahit.jpg','Lini jahit'],['area-produksi.jpg','Area produksi'],['gudang-polri.jpg','Gudang / pengemasan'],['ruang-rapat.jpg','Ruang rapat'],
+  ['ransel-polri.jpg','Ransel POLRI'],['set-tas-polri.jpg','Set tas POLRI'],['ransel-tni-hijau.jpg','Ransel TNI hijau'],['ransel-tni-loreng.jpg','Ransel TNI loreng'],['duffel-tni.jpg','Duffel TNI'],
+  ['duffel-horizontal.jpg','Duffel horizontal'],['paket-akpol.jpg','Paket AKPOL'],['draghim-harness.jpg','Draghim harness'],['kopelrim-hitam.jpg','Kopelrim hitam'],['kopelrim-putih.jpg','Kopelrim putih'],
+  ['kopelrim-set.jpg','Set kopelrim'],['pouch-tactical.jpg','Pouch tactical'],['ransel-serut-tni.jpg','Ransel serut TNI'],['handuk-tni.jpg','Handuk TNI'],['selimut-tni.jpg','Selimut TNI'],
+  ['tas-akpol.jpg','Tas AKPOL'],['tas-dinas-hijau.jpg','Tas dinas hijau'],['veples-tni.jpg','Veples TNI']
+].map(([file,name])=>({key:file,name,url:'https://ran-main.pages.dev/assets/ran/'+file}));
+const IMAGE_TARGETS = [
+  ['hero.image','Foto utama / banner website'],
+  ['facility.image.facade','Fasilitas: Gedung workshop'],['facility.image.sewing-line','Fasilitas: Lini jahit'],['facility.image.machinery','Fasilitas: Area mesin'],['facility.image.warehouse','Fasilitas: Gudang'],['facility.image.meeting-room','Fasilitas: Ruang rapat'],
+  ['product.image.ransel-taktis-polri','Produk: Ransel taktis POLRI'],['product.image.paket-tas-dinas-polri','Produk: Set tas dinas POLRI'],['product.image.ransel-lapangan-tni','Produk: Ransel lapangan TNI'],['product.image.ransel-loreng-ergonomis','Produk: Ransel loreng'],['product.image.duffel-kantong-tidur','Produk: Duffel TNI'],['product.image.duffel-operasional-horizontal','Produk: Duffel operasional'],['product.image.paket-tas-pendidikan','Produk: Paket tas pendidikan'],['product.image.draghim-tkdn','Produk: Draghim TKDN'],['product.image.kopelrim-taktis-hitam','Produk: Kopelrim hitam'],['product.image.kopelrim-putih-provost','Produk: Kopelrim putih'],['product.image.pouch-magazen-modular','Produk: Pouch tactical'],['product.image.veples-lapangan-tni','Produk: Veples TNI'],['product.image.selimut-handuk-dinas','Produk: Selimut / handuk dinas']
+];
 
 export default function AdminApp() {
   const [tab,setTab] = useState<'overview'|'records'|'content'|'campaigns'>('overview');
   const [items,setItems] = useState<RecordItem[]>([]);
   const [content,setContent] = useState<ContentItem[]>([]);
   const [media,setMedia] = useState<MediaItem[]>([]);
+  const [imageTarget,setImageTarget] = useState('hero.image');
   const [campaigns,setCampaigns] = useState<Campaign[]>([]);
   const [recordForm,setRecordForm] = useState(emptyRecord);
   const [contentForm,setContentForm] = useState(emptyContent);
@@ -57,7 +71,7 @@ export default function AdminApp() {
   const active = items.filter(x=>x.status==='Aktif').length;
   const runningCampaigns = campaigns.filter(x=>x.status==='Berjalan').length;
   const formatBytes = (n:number)=> n<1024*1024 ? (n/1024).toFixed(0)+' KB' : (n/1024/1024).toFixed(1)+' MB';
-  const mediaUrl = (key:string)=>API_MEDIA_ORIGIN+'/api/media?key='+encodeURIComponent(key);
+  const mediaUrl = (key:string)=>window.location.origin+'/api/media?key='+encodeURIComponent(key);
   function flash(message:string) { setNotice(message); window.setTimeout(()=>setNotice(''),3500); }
 
   async function uploadImage(file:File) {
@@ -69,6 +83,15 @@ export default function AdminApp() {
     return mediaUrl(data.key);
   }
   async function loadMedia() { const d=await api('/api/media?list=1'); setMedia(d.files||[]); }
+  async function applyImage(url:string,name:string) {
+    setBusy(true); setError('');
+    try {
+      await api('/api/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content_key:imageTarget,content_value:url,content_type:'image'})});
+      await loadAll();
+      flash('Gambar '+name+' diterapkan pada '+imageTarget+'.');
+    } catch(e) { setError(e instanceof Error?e.message:'Gagal menerapkan gambar.'); }
+    finally { setBusy(false); }
+  }
 
   function openRecord(item?:RecordItem) {
     setEditingRecord(item?.id??null);
@@ -120,10 +143,10 @@ export default function AdminApp() {
     {id:'campaigns',label:'Marketing Campaign',icon:Megaphone},
   ] as const;
   if(authChecking)return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',background:'#f4f7fb',fontFamily:'Plus Jakarta Sans, sans-serif',color:'#16324f'}}>Memeriksa sesi administrator...</div>;
-  if(!authenticated)return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:20,background:'linear-gradient(135deg,#eef4fb,#f8fafc)',fontFamily:'Plus Jakarta Sans, sans-serif'}}><form onSubmit={doLogin} style={{width:'100%',maxWidth:430,background:'#fff',padding:36,borderRadius:22,boxShadow:'0 20px 60px rgba(15,40,70,.12)',border:'1px solid #e4ebf3'}}><div style={{width:54,height:54,borderRadius:16,display:'grid',placeItems:'center',background:'#123b63',color:'#fff',fontSize:24,fontWeight:800,marginBottom:22}}>R</div><div style={{fontSize:12,fontWeight:800,letterSpacing:1.5,color:'#64748b'}}>PT RISVIK ABADI NUGRAHA</div><h1 style={{fontSize:26,fontWeight:800,color:'#102b46',margin:'8px 0'}}>Admin Panel</h1><p style={{fontSize:14,color:'#64748b',marginBottom:26}}>Masuk menggunakan email administrator yang telah terdaftar.</p><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Email Administrator</label><input type="email" required autoComplete="username" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder="nama@email.com" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,outlineColor:'#2563eb',boxSizing:'border-box'}}/><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Password</label><input type="password" required autoComplete="current-password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} placeholder="Masukkan password" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,boxSizing:'border-box'}}/>{loginError&&<div style={{padding:12,background:'#fef2f2',color:'#b91c1c',borderRadius:9,fontSize:13,marginBottom:16}}>{loginError}</div>}<button disabled={loginBusy} style={{width:'100%',padding:14,border:0,borderRadius:10,background:'#123b63',color:'#fff',fontWeight:800,fontSize:14,cursor:'pointer',opacity:loginBusy ? 0.7 : 1}}>{loginBusy?'Memproses...':'Masuk ke Admin Panel'}</button><p style={{fontSize:12,color:'#94a3b8',marginTop:22,textAlign:'center'}}>Akses terbatas untuk email administrator terdaftar.</p></form></div>;
+  if(!authenticated)return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:20,background:'linear-gradient(135deg,#eef4fb,#f8fafc)',fontFamily:'Plus Jakarta Sans, sans-serif'}}><form onSubmit={doLogin} style={{width:'100%',maxWidth:430,background:'#fff',padding:36,borderRadius:22,boxShadow:'0 20px 60px rgba(15,40,70,.12)',border:'1px solid #e4ebf3'}}><div style={{width:76,height:76,borderRadius:16,display:'grid',placeItems:'center',background:'#fff',border:'1px solid #e4ebf3',padding:8,marginBottom:22}}><img src={RAN_LOGO_URL} alt="Logo PT Risvik Abadi Nugraha" style={{width:'100%',height:'100%',objectFit:'contain'}}/></div><div style={{fontSize:12,fontWeight:800,letterSpacing:1.5,color:'#64748b'}}>PT RISVIK ABADI NUGRAHA</div><h1 style={{fontSize:26,fontWeight:800,color:'#102b46',margin:'8px 0'}}>Admin Panel</h1><p style={{fontSize:14,color:'#64748b',marginBottom:26}}>Masuk menggunakan email administrator yang telah terdaftar.</p><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Email Administrator</label><input type="email" required autoComplete="username" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder="nama@email.com" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,outlineColor:'#2563eb',boxSizing:'border-box'}}/><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Password</label><input type="password" required autoComplete="current-password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} placeholder="Masukkan password" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,boxSizing:'border-box'}}/>{loginError&&<div style={{padding:12,background:'#fef2f2',color:'#b91c1c',borderRadius:9,fontSize:13,marginBottom:16}}>{loginError}</div>}<button disabled={loginBusy} style={{width:'100%',padding:14,border:0,borderRadius:10,background:'#123b63',color:'#fff',fontWeight:800,fontSize:14,cursor:'pointer',opacity:loginBusy ? 0.7 : 1}}>{loginBusy?'Memproses...':'Masuk ke Admin Panel'}</button><p style={{fontSize:12,color:'#94a3b8',marginTop:22,textAlign:'center'}}>Akses terbatas untuk email administrator terdaftar.</p></form></div>;
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><Building2 size={22}/></div><div><b>RAN ADMIN</b><small>PT Risvik Abadi Nugraha</small></div></div>
+      <div className="brand"><div className="brand-mark"><img src={RAN_LOGO_URL} alt="Logo PT Risvik Abadi Nugraha"/></div><div><b>RAN ADMIN</b><small>PT Risvik Abadi Nugraha</small></div></div>
       <div className="side-label">MENU UTAMA</div>
       {nav.map(n=><button key={n.id} className={'nav-item '+(tab===n.id?'selected':'')} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span></button>)}
       <div className="side-bottom"><div className="secure"><ShieldCheck size={18}/><span><b>Akses Terlindungi</b><small>Admin tunggal terverifikasi</small></span></div><button className="logout" onClick={()=>void doLogout()}><LogOut size={17}/> Keluar</button></div>
@@ -134,7 +157,7 @@ export default function AdminApp() {
       {tab==='overview'&&<><section className="stats">
         <div className="stat-card"><span>Total Data</span><b>{items.length}</b><small><ClipboardList size={14}/> Catatan administrasi</small></div>
         <div className="stat-card"><span>Konten Website</span><b>{content.length}</b><small><Globe size={14}/> Pengaturan konten</small></div>
-        <div className="stat-card"><span>Media Tersimpan</span><b>{media.length}</b><small><Image size={14}/> File gambar di Cloudflare R2</small></div>
+        <div className="stat-card"><span>Media Tersedia</span><b>{media.length+STATIC_MEDIA.length}</b><small><Image size={14}/> File gambar di Cloudflare R2</small></div>
         <div className="stat-card"><span>Kampanye Berjalan</span><b>{runningCampaigns}</b><small><Megaphone size={14}/> Dari {campaigns.length} kampanye</small></div>
       </section><section className="workspace"><div className="section-head"><div><h2>Akses Cepat</h2><p>Pilih modul yang ingin dikelola.</p></div><button className="refresh" onClick={()=>void loadAll()} disabled={busy}><RefreshCw size={15}/> Muat ulang</button></div><div className="quick-grid">
         <button onClick={()=>setTab('content')}><Image/><b>Konten Website</b><small>Ubah teks, gambar, dan media</small></button>
@@ -150,8 +173,19 @@ export default function AdminApp() {
         <div className="section-head"><div><h2>Konten Website</h2><p>Ubah teks dan tautan gambar yang digunakan pada halaman publik. Gunakan kunci konten yang tersedia.</p></div><button className="primary" onClick={()=>openContent()}><Plus size={17}/> Tambah Konten</button></div>
         <div className="content-help"><b>Panduan kunci konten:</b> <code>hero.title</code>, <code>hero.description</code>, <code>hero.image</code>, <code>hero.tagline</code>, <code>about.title</code>, <code>about.description</code>, <code>catalog.title</code>, <code>catalog.description</code>, <code>facilities.title</code>, <code>facilities.description</code>. Untuk foto produk gunakan <code>product.image.ID_PRODUK</code>; foto fasilitas gunakan <code>facility.image.ID_FOTO</code>.</div>
         <div className="content-list">{content.map(item=><article className="content-row" key={item.content_key}><div className="content-kind">{item.content_type==='image'?<Image/>:<Globe/>}</div><div className="content-detail"><b>{item.content_key}</b><small>{item.content_type==='image'?'Gambar / URL media':item.content_type==='url'?'Tautan':'Teks'} · Diperbarui {new Date(item.updated_at+'Z').toLocaleString('id-ID')}</small><p>{item.content_value}</p>{item.content_type==='image'&&item.content_value&&<img className="content-thumb" src={item.content_value} alt={item.content_key}/>}</div><div className="actions"><button title="Edit" onClick={()=>openContent(item)}><Pencil size={16}/></button><button title="Hapus" onClick={()=>void deleteContent(item.content_key)}><Trash2 size={16}/></button></div></article>)}{!content.length&&<div className="empty">Belum ada konten yang diubah. Tambahkan kunci konten untuk mulai mengatur website.</div>}</div>
-      </section><section className="workspace media-workspace"><div className="section-head"><div><h2>Media Library</h2><p>Unggah gambar baru untuk website. Format JPG, PNG, WEBP, GIF, AVIF · Maksimal 8 MB.</p></div><label className="primary upload-button"><Upload size={17}/> Upload Gambar<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={async e=>{const input=e.currentTarget;const f=input.files?.[0];if(!f)return;setBusy(true);try{const url=await uploadImage(f);await copy(url);flash('Gambar diunggah. URL siap ditempel pada kolom konten gambar.');}catch(err){setError(err instanceof Error?err.message:'Upload gagal.');}finally{setBusy(false);input.value='';}}}/></label></div>
-        <div className="media-grid">{media.map(file=><div className="media-card" key={file.key}><img src={mediaUrl(file.key)} alt={file.key}/><div><b title={file.key}>{file.key.split('/').pop()}</b><small>{formatBytes(file.size)} · {file.contentType}</small><div className="media-actions"><button onClick={()=>void copy(mediaUrl(file.key))}><Copy size={14}/> Salin URL</button><button onClick={()=>void copy(mediaUrl(file.key))}><ExternalLink size={14}/> URL</button><button className="danger-link" onClick={async()=>{if(!confirm('Hapus gambar ini dari penyimpanan?'))return;try{await api('/api/media?key='+encodeURIComponent(file.key),{method:'DELETE'});await loadMedia();}catch(err){setError(err instanceof Error?err.message:'Gagal menghapus media.');}}}><Trash2 size={14}/></button></div></div></div>)}{!media.length&&<div className="empty">Belum ada gambar yang diunggah.</div>}</div>
+      </section><section className="workspace media-workspace"><div className="section-head"><div><h2>Media Library</h2><p>Gambar yang sudah tersedia di website ditampilkan di bawah. Pilih gambar untuk mengganti banner, foto fasilitas, atau gambar produk; unggahan baru tersimpan di Cloudflare R2.</p></div><label className="primary upload-button"><Upload size={17}/> Upload Gambar<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={async e=>{const input=e.currentTarget;const f=input.files?.[0];if(!f)return;setBusy(true);try{const url=await uploadImage(f);await copy(url);flash('Gambar diunggah. URL siap ditempel pada kolom konten gambar.');}catch(err){setError(err instanceof Error?err.message:'Upload gagal.');}finally{setBusy(false);input.value='';}}}/></label></div>
+        <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',marginTop:18,padding:14,background:'#f7f9fc',border:'1px solid #e6ebf1',borderRadius:10}}>
+          <label style={{fontSize:12,fontWeight:700,color:'#34465d'}}>Terapkan gambar ke bagian website</label>
+          <select value={imageTarget} onChange={e=>setImageTarget(e.target.value)} style={{minWidth:260,maxWidth:'100%',padding:'9px 11px',border:'1px solid #d8e0e9',borderRadius:8,background:'#fff',color:'#20364f',fontSize:12}}>
+            {IMAGE_TARGETS.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select>
+          <small style={{color:'#718096'}}>Pilih tujuan, lalu tekan “Gunakan gambar” pada gambar yang diinginkan.</small>
+        </div>
+        <div className="media-grid">
+          {STATIC_MEDIA.map(file=><div className="media-card" key={file.key}><img src={file.url} alt={file.name}/><div><b title={file.name}>{file.name}</b><small>Gambar website · /assets/ran/{file.key}</small><div className="media-actions"><button onClick={()=>void copy(file.url)}><Copy size={14}/> Salin URL</button><button onClick={()=>void applyImage(file.url,file.name)} disabled={busy}><Image size={14}/> Gunakan gambar</button></div></div></div>)}
+          {media.map(file=><div className="media-card" key={file.key}><img src={mediaUrl(file.key)} alt={file.key}/><div><b title={file.key}>{file.key.split('/').pop()}</b><small>{formatBytes(file.size)} · {file.contentType} · Upload admin</small><div className="media-actions"><button onClick={()=>void copy(mediaUrl(file.key))}><Copy size={14}/> Salin URL</button><button onClick={()=>void applyImage(mediaUrl(file.key),file.key.split('/').pop()||'gambar')} disabled={busy}><Image size={14}/> Gunakan gambar</button><button className="danger-link" onClick={async()=>{if(!confirm('Hapus gambar ini dari penyimpanan?'))return;try{await api('/api/media?key='+encodeURIComponent(file.key),{method:'DELETE'});await loadMedia();}catch(err){setError(err instanceof Error?err.message:'Gagal menghapus media.');}}}><Trash2 size={14}/></button></div></div></div>)}
+          {!STATIC_MEDIA.length&&!media.length&&<div className="empty">Belum ada gambar.</div>}
+        </div>
       </section></>}
       {tab==='campaigns'&&<section className="workspace">
         <div className="section-head"><div><h2>Marketing Campaign</h2><p>Rencanakan promosi produk, pengadaan instansi, dan pengenalan merek PT RAN.</p></div><button className="primary" onClick={()=>openCampaign()}><Plus size={17}/> Buat Campaign</button></div>
