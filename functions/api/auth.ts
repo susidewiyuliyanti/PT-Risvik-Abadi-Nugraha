@@ -1,6 +1,6 @@
 const ADMIN_EMAIL='risvikabadinugraha@gmail.com';
 const SALT='qchEy-r79YvhIJw33BKApQ';
-const PASSWORD_HASH='fA_ZysRiCzVssaz_pEO5KXLTDjr4pVFX8eTu2DK6qic';
+const PASSWORD_HASH='yei5zDQa5g8LFz-Qi5MXNf1QI109csg5FdPhhbluaSo';
 const json=(data:unknown,status=200,headers?:HeadersInit)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...(headers||{})}});
 const enc=(s:string)=>new TextEncoder().encode(s);
 const b64=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
