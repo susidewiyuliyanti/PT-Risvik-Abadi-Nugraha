@@ -129,7 +129,7 @@ export default function AdminApp() {
       <div className="side-bottom"><div className="secure"><ShieldCheck size={18}/><span><b>Akses Terlindungi</b><small>Admin tunggal terverifikasi</small></span></div><button className="logout" onClick={()=>void doLogout()}><LogOut size={17}/> Keluar</button></div>
     </aside>
     <main className="main">
-      <header className="topbar"><div><span className="eyebrow">PANEL ADMINISTRATOR</span><h1>{tab==='overview'?'Ringkasan Dashboard':tab==='records'?'Kelola Data':' '+(tab==='content'?'Kelola Konten Website':'Marketing Campaign')}</h1><p>Kelola website, materi promosi, dan administrasi PT Risvik Abadi Nugraha.</p></div><div className="user-pill"><div className="avatar">R</div><span><b>Administrator</b><small>rivsikabadinugraha@gmail.com</small></span></div></header>
+      <header className="topbar"><div><span className="eyebrow">PANEL ADMINISTRATOR</span><h1>{tab==='overview'?'Ringkasan Dashboard':tab==='records'?'Kelola Data':' '+(tab==='content'?'Kelola Konten Website':'Marketing Campaign')}</h1><p>Kelola website, materi promosi, dan administrasi PT Risvik Abadi Nugraha.</p></div><div className="user-pill"><div className="avatar">R</div><span><b>Administrator</b><small>risvikabadinugraha@gmail.com</small></span></div></header>
       {error&&<div className="error">{error}</div>}{notice&&<div className="notice">{notice}</div>}
       {tab==='overview'&&<><section className="stats">
         <div className="stat-card"><span>Total Data</span><b>{items.length}</b><small><ClipboardList size={14}/> Catatan administrasi</small></div>
