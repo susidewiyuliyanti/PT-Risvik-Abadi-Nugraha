@@ -1,6 +1,6 @@
-const ADMIN_EMAIL = 'risvikabadinugraha@gmail.com';
+const ADMIN_EMAILS = new Set(['risvikabadinugraha@gmail.com','support@risvikabadinugraha.com','marketing1@risvikabadinugraha.com','andra@risvikabadinugraha.com']);
 function json(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); }
-function authorized(request: Request) { const url = new URL(request.url); return ['admin.risvikabadinugraha.com', 'ran-admin.pages.dev'].includes(url.hostname) && (request.headers.get('x-admin-authenticated-email') || '').toLowerCase() === ADMIN_EMAIL; }
+function authorized(request: Request) { const url = new URL(request.url); return ['admin.risvikabadinugraha.com', 'ran-admin.pages.dev'].includes(url.hostname) && (request.headers.get('x-admin-authenticated-email') || '').toLowerCase() && ADMIN_EMAILS.has((request.headers.get('x-admin-authenticated-email') || '').toLowerCase()); }
 export const onRequest = async ({ request, env }: any) => {
   if (!authorized(request)) return json({ error: 'Sesi admin tidak aktif. Silakan masuk kembali.' }, 403);
   if (!env.DB) return json({ error: 'Database belum terhubung.' }, 503);
