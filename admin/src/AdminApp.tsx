@@ -29,11 +29,17 @@ export default function AdminApp() {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
+  const [authenticated,setAuthenticated] = useState(false);
+  const [authChecking,setAuthChecking] = useState(true);
+  const [loginEmail,setLoginEmail] = useState('');
+  const [loginPassword,setLoginPassword] = useState('');
+  const [loginError,setLoginError] = useState('');
+  const [loginBusy,setLoginBusy] = useState(false);
 
   async function api(url:string, init:RequestInit={}) {
     const res = await fetch(url,{...init,credentials:'same-origin'});
     const data = await res.json().catch(()=>({}));
-    if (!res.ok) throw new Error(data.error || (res.status===403?'Sesi admin tidak valid. Login melalui Cloudflare Access.':'Permintaan gagal.'));
+    if (!res.ok) throw new Error(data.error || (res.status===401||res.status===403?'Sesi admin berakhir. Silakan login kembali.':'Permintaan gagal.'));
     return data;
   }
   async function loadAll() {
@@ -44,7 +50,9 @@ export default function AdminApp() {
     } catch(e) { setError(e instanceof Error?e.message:'Gagal memuat dashboard.'); }
     finally { setBusy(false); }
   }
-  useEffect(()=>{ void loadAll(); },[]);
+  useEffect(()=>{ fetch('/api/auth',{credentials:'same-origin'}).then(r=>r.json()).then(d=>{ if(d.authenticated){setAuthenticated(true);void loadAll();} }).catch(()=>{}).finally(()=>setAuthChecking(false)); },[]);
+  async function doLogin(e:React.FormEvent){e.preventDefault();setLoginBusy(true);setLoginError('');try{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:loginEmail,password:loginPassword})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Login gagal.');setAuthenticated(true);setLoginPassword('');await loadAll();}catch(err){setLoginError(err instanceof Error?err.message:'Login gagal.');}finally{setLoginBusy(false);}}
+  async function doLogout(){await fetch('/api/auth',{method:'DELETE',credentials:'same-origin'});setAuthenticated(false);setItems([]);setContent([]);setMedia([]);setCampaigns([]);setLoginPassword('');setTab('overview');}
   const filtered = useMemo(()=>items.filter(x=>[x.title,x.category,x.description,x.status].join(' ').toLowerCase().includes(query.toLowerCase())),[items,query]);
   const active = items.filter(x=>x.status==='Aktif').length;
   const runningCampaigns = campaigns.filter(x=>x.status==='Berjalan').length;
@@ -111,12 +119,14 @@ export default function AdminApp() {
     {id:'content',label:'Konten Website',icon:Image},
     {id:'campaigns',label:'Marketing Campaign',icon:Megaphone},
   ] as const;
+  if(authChecking)return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',background:'#f4f7fb',fontFamily:'Plus Jakarta Sans, sans-serif',color:'#16324f'}}>Memeriksa sesi administrator...</div>;
+  if(!authenticated)return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:20,background:'linear-gradient(135deg,#eef4fb,#f8fafc)',fontFamily:'Plus Jakarta Sans, sans-serif'}}><form onSubmit={doLogin} style={{width:'100%',maxWidth:430,background:'#fff',padding:36,borderRadius:22,boxShadow:'0 20px 60px rgba(15,40,70,.12)',border:'1px solid #e4ebf3'}}><div style={{width:54,height:54,borderRadius:16,display:'grid',placeItems:'center',background:'#123b63',color:'#fff',fontSize:24,fontWeight:800,marginBottom:22}}>R</div><div style={{fontSize:12,fontWeight:800,letterSpacing:1.5,color:'#64748b'}}>PT RISVIK ABADI NUGRAHA</div><h1 style={{fontSize:26,fontWeight:800,color:'#102b46',margin:'8px 0'}}>Admin Panel</h1><p style={{fontSize:14,color:'#64748b',marginBottom:26}}>Masuk menggunakan email administrator yang telah terdaftar.</p><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Email Administrator</label><input type="email" required autoComplete="username" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder="nama@email.com" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,outlineColor:'#2563eb',boxSizing:'border-box'}}/><label style={{display:'block',fontSize:13,fontWeight:700,color:'#334155',marginBottom:7}}>Password</label><input type="password" required autoComplete="current-password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} placeholder="Masukkan password" style={{width:'100%',padding:'13px 14px',border:'1px solid #cbd5e1',borderRadius:10,marginBottom:18,boxSizing:'border-box'}}/>{loginError&&<div style={{padding:12,background:'#fef2f2',color:'#b91c1c',borderRadius:9,fontSize:13,marginBottom:16}}>{loginError}</div>}<button disabled={loginBusy} style={{width:'100%',padding:14,border:0,borderRadius:10,background:'#123b63',color:'#fff',fontWeight:800,fontSize:14,cursor:'pointer',opacity:loginBusy?.7:1}}>{loginBusy?'Memproses...':'Masuk ke Admin Panel'}</button><p style={{fontSize:12,color:'#94a3b8',marginTop:22,textAlign:'center'}}>Akses terbatas untuk email administrator terdaftar.</p></form></div>;
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><Building2 size={22}/></div><div><b>RAN ADMIN</b><small>PT Risvik Abadi Nugraha</small></div></div>
       <div className="side-label">MENU UTAMA</div>
       {nav.map(n=><button key={n.id} className={'nav-item '+(tab===n.id?'selected':'')} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span></button>)}
-      <div className="side-bottom"><div className="secure"><ShieldCheck size={18}/><span><b>Akses Terlindungi</b><small>Admin tunggal terverifikasi</small></span></div><a className="logout" href="/cdn-cgi/access/logout"><LogOut size={17}/> Keluar</a></div>
+      <div className="side-bottom"><div className="secure"><ShieldCheck size={18}/><span><b>Akses Terlindungi</b><small>Admin tunggal terverifikasi</small></span></div><button className="logout" onClick={()=>void doLogout()}><LogOut size={17}/> Keluar</button></div>
     </aside>
     <main className="main">
       <header className="topbar"><div><span className="eyebrow">PANEL ADMINISTRATOR</span><h1>{tab==='overview'?'Ringkasan Dashboard':tab==='records'?'Kelola Data':' '+(tab==='content'?'Kelola Konten Website':'Marketing Campaign')}</h1><p>Kelola website, materi promosi, dan administrasi PT Risvik Abadi Nugraha.</p></div><div className="user-pill"><div className="avatar">R</div><span><b>Administrator</b><small>rivsikabadinugraha@gmail.com</small></span></div></header>
@@ -130,7 +140,7 @@ export default function AdminApp() {
         <button onClick={()=>setTab('content')}><Image/><b>Konten Website</b><small>Ubah teks, gambar, dan media</small></button>
         <button onClick={()=>setTab('campaigns')}><Megaphone/><b>Marketing Campaign</b><small>Rencana promosi dan anggaran</small></button>
         <button onClick={()=>setTab('records')}><ClipboardList/><b>Kelola Data</b><small>Catatan administrasi</small></button>
-      </div><div className="security-note"><ShieldCheck size={18}/><span>Panel ini dilindungi Cloudflare Access dan validasi email admin pada setiap API.</span></div></section></>}
+      </div><div className="security-note"><ShieldCheck size={18}/><span>Panel ini dilindungi login internal, sesi aman, dan validasi email administrator pada setiap API.</span></div></section></>}
       {tab==='records'&&<section className="workspace">
         <div className="section-head"><div><h2>Daftar Data Administrasi</h2><p>Tambah, ubah, cari, dan hapus data internal.</p></div><button className="primary" onClick={()=>openRecord()}><Plus size={17}/> Tambah Data</button></div>
         <div className="toolbar"><div className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari nama, kategori, atau keterangan..."/></div><button className="refresh" onClick={()=>void loadAll()} disabled={busy}>Muat ulang</button></div>
