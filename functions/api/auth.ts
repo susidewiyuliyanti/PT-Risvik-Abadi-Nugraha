@@ -5,8 +5,15 @@ const json=(data:unknown,status=200,headers?:HeadersInit)=>new Response(JSON.str
 const enc=(s:string)=>new TextEncoder().encode(s);
 const b64=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function sha(value:string){return b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc(value))));}
-async function verifyPassword(password:string){const key=await crypto.subtle.importKey('raw',enc(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(SALT.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),iterations:180000,hash:'SHA-256'},key,256);return b64(new Uint8Array(bits))===PASSWORD_HASH;}
-export const onRequest=async({request,env}:any)=>{
+async function verifyPassword(password:string){
+ const normalized=SALT.replace(/-/g,'+').replace(/_/g,'/');
+ const padded=normalized.padEnd(Math.ceil(normalized.length/4)*4,'=');
+ const salt=Uint8Array.from(atob(padded),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',enc(password),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},key,256);
+ return b64(new Uint8Array(bits))===PASSWORD_HASH;
+}
+export const onRequest=async({request,env}:any)=>{\n try {
  if(!env.DB)return json({error:'Database admin belum terhubung.'},503);
  if(request.method==='POST'){
   const body=await request.json().catch(()=>({})) as any;
