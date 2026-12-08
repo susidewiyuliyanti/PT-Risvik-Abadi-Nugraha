@@ -7,7 +7,7 @@ export const onRequest = async ({ request, next }: any) => {
   const isAdminPagesHost = url.hostname === ADMIN_PAGES_HOST || url.hostname.endsWith('.' + ADMIN_PAGES_HOST);
 
   // The public website reads published content from this single unauthenticated, read-only endpoint.
-  if (isAdminPagesHost && url.pathname === '/api/site-content' && (request.method === 'GET' || request.method === 'OPTIONS')) {
+  if (isAdminPagesHost && ((url.pathname === '/api/site-content' && (request.method === 'GET' || request.method === 'OPTIONS')) || (url.pathname === '/api/media' && request.method === 'GET' && url.searchParams.has('key')))) {
     return next();
   }
 
