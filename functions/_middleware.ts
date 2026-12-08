@@ -13,7 +13,7 @@ export const onRequest=async({request,next,env}:any)=>{
  if(!token||!env.DB)return json(401);
  try{
   const row=await env.DB.prepare('SELECT email,expires_at FROM admin_sessions WHERE token_hash=?').bind(await sha(token)).first();
-  if(!row||row.email!=='rivsikabadinugraha@gmail.com'||Number(row.expires_at)<=Date.now()/1000)return json(401);
+  if(!row||!['rivsikabadinugraha@gmail.com','risvikabadinugraha@gmail.com'].includes(String(row.email))||Number(row.expires_at)<=Date.now()/1000)return json(401);
   const headers=new Headers(request.headers);headers.set('x-admin-authenticated-email',String(row.email));
   return next(new Request(request,{headers}));
  }catch{return json(401);}
