@@ -31,7 +31,8 @@ interface RanSiteConfig {
   title: string;
   subtitle: string;
   officialAddress: string;
-  searchQuery: string;
+  coordinates: google.maps.LatLngLiteral;
+  googleMapsURI: string;
   pinBg: string;
   pinBorder: string;
   pinGlyph: string;
@@ -48,9 +49,10 @@ interface ResolvedSite {
 const RAN_SITE: RanSiteConfig = {
   id: 'headquarters',
   title: 'Kantor Perusahaan & Pabrik Produksi',
-  subtitle: 'PT Rivsik Abadi Nugraha · Kec. Cangkuang',
+  subtitle: 'PT Risvik Abadi Nugraha · Kec. Cangkuang',
   officialAddress: COMPANY_INFO.officeAddress,
-  searchQuery: 'Nagrak Cangkuang Kabupaten Bandung Jawa Barat 40238',
+  coordinates: {lat: -7.0591415, lng: 107.5408081},
+  googleMapsURI: 'https://www.google.com/maps/place/PT+RISVIK+ABADI+NUGRAHA/@-7.0591415,107.5408081,17z/',
   pinBg: '#0F2744',
   pinBorder: '#091526',
   pinGlyph: '#F59E0B',
@@ -158,7 +160,6 @@ function InteractiveMapContent() {
   const placesLib = useMapsLibrary('places');
 
   const [resolvedSite, setResolvedSite] = useState<ResolvedSite | null>(null);
-  const [lookupError, setLookupError] = useState<string | null>(null);
   const [infoOpen, setInfoOpen] = useState(true);
 
   const [originQuery, setOriginQuery] = useState('');
@@ -171,8 +172,6 @@ function InteractiveMapContent() {
   const [routeError, setRouteError] = useState<string | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
 
-  const lastFetchedRef = useRef<string | null>(null);
-  const inFlightRef = useRef<Promise<ResolvedSite | null> | null>(null);
 
   const {
     suggestions,
@@ -186,72 +185,14 @@ function InteractiveMapContent() {
   });
 
   useEffect(() => {
-    if (!placesLib) return;
-    const requestKey = 'ran-cangkuang-hq-v1';
-    if (lastFetchedRef.current === requestKey) return;
-
-    let cancelled = false;
-
-    const loadSite = async (): Promise<ResolvedSite | null> => {
-      const {places} = await placesLib.Place.searchByText({
-        textQuery: RAN_SITE.searchQuery,
-        fields: ['id', 'displayName', 'formattedAddress', 'location', 'googleMapsURI'],
-        language: 'id',
-        region: 'ID',
-        maxResultCount: 1,
-        internalUsageAttributionIds: ['gmp_mcp_codeassist_v1_aistudio'],
-      });
-
-      const match = places?.[0];
-      if (!match || !match.location) {
-        return null;
-      }
-
-      return {
-        config: RAN_SITE,
-        position: match.location.toJSON(),
-        formattedAddress: match.formattedAddress ?? RAN_SITE.officialAddress,
-        googleMapsURI:
-          match.googleMapsURI ??
-          `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-            RAN_SITE.officialAddress,
-          )}`,
-        attributions: (match.attributions ?? []).map((attr) => ({
-          provider: attr.provider ?? '',
-          providerURI: attr.providerURI ?? null,
-        })),
-      };
-    };
-
-    const promise = inFlightRef.current ?? loadSite();
-    inFlightRef.current = promise;
-
-    promise
-      .then((site) => {
-        if (cancelled) return;
-        inFlightRef.current = null;
-        lastFetchedRef.current = requestKey;
-        if (!site) {
-          setLookupError('Lokasi belum dapat dimuat dari Google Maps Places API.');
-          return;
-        }
-        setResolvedSite(site);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        inFlightRef.current = null;
-        lastFetchedRef.current = requestKey;
-        if (isQuotaError(err)) {
-          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-        }
-        console.error('Place searchByText failed:', err);
-        setLookupError('Gagal memuat koordinat lokasi dari Google Maps Platform.');
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [placesLib]);
+    setResolvedSite({
+      config: RAN_SITE,
+      position: RAN_SITE.coordinates,
+      formattedAddress: RAN_SITE.officialAddress,
+      googleMapsURI: RAN_SITE.googleMapsURI,
+      attributions: [],
+    });
+  }, []);
 
   const handleSelectSuggestion = useCallback(
     async (suggestion: google.maps.places.AutocompleteSuggestion) => {
@@ -526,11 +467,7 @@ function InteractiveMapContent() {
         </div>
 
         <div className="relative h-[420px] w-full bg-slate-100 sm:h-[480px] lg:col-span-8 lg:h-auto lg:min-h-[520px]">
-          {lookupError ? (
-            <div className="flex h-full items-center justify-center p-6 text-center text-sm text-slate-600">
-              {lookupError}
-            </div>
-          ) : !resolvedSite ? (
+          {!resolvedSite ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-sm text-slate-600">
               <Loader2 className="h-6 w-6 animate-spin text-[#0F2744]" />
               <span>Memuat peta lokasi Kantor Perusahaan &amp; Pabrik Produksi PT. RAN...</span>
@@ -602,8 +539,8 @@ function InteractiveMapContent() {
 }
 
 function MapWithoutApiKey() {
-  const mapQuery = encodeURIComponent(RAN_SITE.officialAddress);
-  const embedUrl = `https://maps.google.com/maps?q=${mapQuery}&output=embed`;
+  const mapQuery = `${RAN_SITE.coordinates.lat},${RAN_SITE.coordinates.lng}`;
+  const embedUrl = `https://maps.google.com/maps?q=${mapQuery}&z=17&output=embed`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
 
   return (
@@ -638,7 +575,7 @@ function MapWithoutApiKey() {
         </div>
         <div className="relative h-[420px] w-full bg-slate-100 sm:h-[480px] lg:col-span-8 lg:h-[520px]">
           <iframe
-            title="Peta lokasi PT Rivsik Abadi Nugraha"
+            title="Peta lokasi PT Risvik Abadi Nugraha"
             src={embedUrl}
             className="h-full w-full border-0"
             loading="lazy"
