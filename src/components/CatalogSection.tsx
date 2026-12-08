@@ -1,6 +1,7 @@
 import {useState, useMemo, useEffect} from 'react';
 import {Search, ArrowRight, X, ShieldCheck, Layers, Briefcase, MessageCircle} from 'lucide-react';
 import {COMPANY_INFO, PRODUCTS, type ProductCategory, type ProductItem} from '../data/companyData';
+import {useSiteContent} from '../context/SiteContentContext';
 
 interface CatalogSectionProps {
   onRequestQuoteForProduct: (productName: string, category: string) => void;
@@ -14,6 +15,10 @@ const CATEGORIES: ProductCategory[] = [
 ];
 
 export function CatalogSection({onRequestQuoteForProduct}: CatalogSectionProps) {
+  const cms = useSiteContent();
+  const catalogTitle = cms['catalog.title'] || 'Tas Kedinasan, Kopelrim, Draghim & Perlengkapan Taktis';
+  const catalogDescription = cms['catalog.description'] || 'Spesifikasi material, warna matra, emblem bordir maupun cetak emboss, serta kapasitas dapat disesuaikan dengan rancangan pengadaan instansi Anda.';
+  const displayProducts = useMemo(() => PRODUCTS.map(product => ({...product, image: cms['product.image.' + product.id] || product.image})), [cms]);
   const [activeCategory, setActiveCategory] = useState<ProductCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
@@ -36,7 +41,7 @@ export function CatalogSection({onRequestQuoteForProduct}: CatalogSectionProps) 
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PRODUCTS.filter((item) => {
+    return displayProducts.filter((item) => {
       const matchesCategory = activeCategory === 'Semua' || item.category === activeCategory;
       const matchesQuery =
         !q ||
@@ -45,7 +50,7 @@ export function CatalogSection({onRequestQuoteForProduct}: CatalogSectionProps) 
         item.specs.material.toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
     });
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, searchQuery, displayProducts]);
 
   return (
     <section id="katalog" className="border-b border-slate-200 bg-white py-16 lg:py-24">
@@ -56,11 +61,10 @@ export function CatalogSection({onRequestQuoteForProduct}: CatalogSectionProps) 
               Katalog Produksi
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#091526] sm:text-4xl">
-              Tas Kedinasan, Kopelrim, Draghim &amp; Perlengkapan Taktis
+              {catalogTitle}
             </h2>
             <p className="mt-3 text-base text-slate-600">
-              Spesifikasi material, warna matra, emblem bordir maupun cetak emboss, serta kapasitas
-              dapat disesuaikan dengan rancangan pengadaan instansi Anda.
+              {catalogDescription}
             </p>
           </div>
 
