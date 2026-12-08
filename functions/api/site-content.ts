@@ -1,4 +1,4 @@
-const allowedOrigins = new Set(['https://ran-main.pages.dev','https://rivsikabadinugraha.com','https://www.rivsikabadinugraha.com']);
+const allowedOrigins = new Set(['https://ran-main.pages.dev','https://risvikabadinugraha.com','https://www.risvikabadinugraha.com']);
 export const onRequest = async ({ request, env }: any) => {
   const origin = request.headers.get('Origin') || '';
   const headers = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=60', 'Vary': 'Origin' });
