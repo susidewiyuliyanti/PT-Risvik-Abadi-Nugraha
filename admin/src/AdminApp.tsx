@@ -1,85 +1,157 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, Archive, Building2, ClipboardList, FilePlus2, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react';
+import { Activity, Archive, Building2, ClipboardList, FilePlus2, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, X, Image, Megaphone, Upload, Copy, ExternalLink, RefreshCw, CalendarDays, Wallet, Globe, Save, FileImage } from 'lucide-react';
 
-type RecordItem = { id: number; title: string; category: string; description: string; status: string; created_at: string };
-const emptyForm = { title: '', category: 'Umum', description: '', status: 'Aktif' };
+type RecordItem = { id:number; title:string; category:string; description:string; status:string; created_at:string };
+type ContentItem = { content_key:string; content_value:string; content_type:'text'|'image'|'url'; updated_at:string };
+type MediaItem = { key:string; size:number; uploaded:string; contentType:string; url:string };
+type Campaign = { id:number; name:string; objective:string; channels:string[]; audience:string; caption:string; asset_url:string; budget:number; start_date:string|null; end_date:string|null; status:string };
+const emptyRecord = { title:'', category:'Umum', description:'', status:'Aktif' };
+const emptyContent = { content_key:'', content_value:'', content_type:'text' as 'text'|'image'|'url' };
+const emptyCampaign = { name:'', objective:'', channels:['Instagram'] as string[], audience:'', caption:'', asset_url:'', budget:0, start_date:'', end_date:'', status:'Draft' };
+const CHANNELS = ['Instagram','Facebook','TikTok','YouTube','WhatsApp','LinkedIn','Website'];
+const API_MEDIA_ORIGIN = 'https://ran-admin.pages.dev';
 
 export default function AdminApp() {
-  const [items, setItems] = useState<RecordItem[]>([]);
-  const [form, setForm] = useState(emptyForm);
-  const [editing, setEditing] = useState<number | null>(null);
-  const [query, setQuery] = useState('');
-  const [showForm, setShowForm] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [tab,setTab] = useState<'overview'|'records'|'content'|'campaigns'>('overview');
+  const [items,setItems] = useState<RecordItem[]>([]);
+  const [content,setContent] = useState<ContentItem[]>([]);
+  const [media,setMedia] = useState<MediaItem[]>([]);
+  const [campaigns,setCampaigns] = useState<Campaign[]>([]);
+  const [recordForm,setRecordForm] = useState(emptyRecord);
+  const [contentForm,setContentForm] = useState(emptyContent);
+  const [campaignForm,setCampaignForm] = useState(emptyCampaign);
+  const [editingRecord,setEditingRecord] = useState<number|null>(null);
+  const [editingCampaign,setEditingCampaign] = useState<number|null>(null);
+  const [showRecord,setShowRecord] = useState(false);
+  const [showContent,setShowContent] = useState(false);
+  const [showCampaign,setShowCampaign] = useState(false);
+  const [query,setQuery] = useState('');
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  const [notice,setNotice] = useState('');
 
-  async function load() {
+  async function api(url:string, init:RequestInit={}) {
+    const res = await fetch(url,{...init,credentials:'same-origin'});
+    const data = await res.json().catch(()=>({}));
+    if (!res.ok) throw new Error(data.error || (res.status===403?'Sesi admin tidak valid. Login melalui Cloudflare Access.':'Permintaan gagal.'));
+    return data;
+  }
+  async function loadAll() {
     setBusy(true); setError('');
     try {
-      const res = await fetch('/api/records', { credentials: 'same-origin' });
-      if (res.status === 401 || res.status === 403) throw new Error('Sesi admin tidak valid. Silakan login melalui Cloudflare Access.');
-      if (!res.ok) throw new Error('Data belum dapat dimuat.');
-      const data = await res.json();
-      setItems(data.records || []);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Terjadi kesalahan.'); }
+      const [r,c,m,k] = await Promise.all([api('/api/records'),api('/api/content'),api('/api/media?list=1'),api('/api/campaigns')]);
+      setItems(r.records||[]); setContent(c.items||[]); setMedia(m.files||[]); setCampaigns(k.campaigns||[]);
+    } catch(e) { setError(e instanceof Error?e.message:'Gagal memuat dashboard.'); }
     finally { setBusy(false); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(()=>{ void loadAll(); },[]);
+  const filtered = useMemo(()=>items.filter(x=>[x.title,x.category,x.description,x.status].join(' ').toLowerCase().includes(query.toLowerCase())),[items,query]);
+  const active = items.filter(x=>x.status==='Aktif').length;
+  const runningCampaigns = campaigns.filter(x=>x.status==='Berjalan').length;
+  const formatBytes = (n:number)=> n<1024*1024 ? (n/1024).toFixed(0)+' KB' : (n/1024/1024).toFixed(1)+' MB';
+  const mediaUrl = (key:string)=>API_MEDIA_ORIGIN+'/api/media?key='+encodeURIComponent(key);
+  function flash(message:string) { setNotice(message); window.setTimeout(()=>setNotice(''),3500); }
 
-  const filtered = useMemo(() => items.filter(x => [x.title, x.category, x.description, x.status].join(' ').toLowerCase().includes(query.toLowerCase())), [items, query]);
-  const active = items.filter(x => x.status === 'Aktif').length;
-
-  function startNew() { setEditing(null); setForm(emptyForm); setShowForm(true); }
-  function startEdit(item: RecordItem) { setEditing(item.id); setForm({ title: item.title, category: item.category, description: item.description, status: item.status }); setShowForm(true); }
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setError('');
-    try {
-      const res = await fetch('/api/records', { method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(editing ? { ...form, id: editing } : form) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan data.');
-      setShowForm(false); setForm(emptyForm); setEditing(null); await load();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Gagal menyimpan data.'); }
-    finally { setBusy(false); }
+  async function uploadImage(file:File) {
+    const body = new FormData(); body.append('file',file);
+    const res = await fetch('/api/media',{method:'POST',body,credentials:'same-origin'});
+    const data = await res.json().catch(()=>({}));
+    if (!res.ok) throw new Error(data.error||'Upload gagal.');
+    await loadMedia();
+    return mediaUrl(data.key);
   }
-  async function remove(id: number) {
-    if (!confirm('Hapus data ini secara permanen?')) return;
-    setBusy(true);
-    try {
-      const res = await fetch('/api/records?id=' + id, { method: 'DELETE', credentials: 'same-origin' });
-      if (!res.ok) throw new Error('Gagal menghapus data.');
-      await load();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Gagal menghapus data.'); }
-    finally { setBusy(false); }
-  }
+  async function loadMedia() { const d=await api('/api/media?list=1'); setMedia(d.files||[]); }
 
+  function openRecord(item?:RecordItem) {
+    setEditingRecord(item?.id??null);
+    setRecordForm(item?{title:item.title,category:item.category,description:item.description,status:item.status}:emptyRecord);
+    setShowRecord(true);
+  }
+  async function saveRecord(e:React.FormEvent) {
+    e.preventDefault(); setBusy(true);
+    try { await api('/api/records',{method:editingRecord?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingRecord?{...recordForm,id:editingRecord}:recordForm)}); setShowRecord(false); await loadAll(); flash('Data berhasil disimpan.'); }
+    catch(e){setError(e instanceof Error?e.message:'Gagal menyimpan.');} finally{setBusy(false);}
+  }
+  async function deleteRecord(id:number) {
+    if(!confirm('Hapus data ini secara permanen?'))return;
+    try{await api('/api/records?id='+id,{method:'DELETE'});await loadAll();}catch(e){setError(e instanceof Error?e.message:'Gagal menghapus.');}
+  }
+  function openContent(item?:ContentItem) {
+    setContentForm(item?{content_key:item.content_key,content_value:item.content_value,content_type:item.content_type}:emptyContent);
+    setShowContent(true);
+  }
+  async function saveContent(e:React.FormEvent) {
+    e.preventDefault();setBusy(true);
+    try{await api('/api/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(contentForm)});setShowContent(false);await loadAll();flash('Konten website berhasil diperbarui.');}
+    catch(e){setError(e instanceof Error?e.message:'Gagal menyimpan konten.');}finally{setBusy(false);}
+  }
+  async function deleteContent(key:string) {
+    if(!confirm('Hapus pengaturan konten "'+key+'"?'))return;
+    try{await api('/api/content?key='+encodeURIComponent(key),{method:'DELETE'});await loadAll();}catch(e){setError(e instanceof Error?e.message:'Gagal menghapus.');}
+  }
+  function openCampaign(item?:Campaign) {
+    setEditingCampaign(item?.id??null);
+    setCampaignForm(item?{...item,start_date:item.start_date||'',end_date:item.end_date||''}:emptyCampaign);
+    setShowCampaign(true);
+  }
+  async function saveCampaign(e:React.FormEvent) {
+    e.preventDefault();setBusy(true);
+    try{await api('/api/campaigns',{method:editingCampaign?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingCampaign?{...campaignForm,id:editingCampaign}:campaignForm)});setShowCampaign(false);await loadAll();flash('Marketing campaign berhasil disimpan.');}
+    catch(e){setError(e instanceof Error?e.message:'Gagal menyimpan kampanye.');}finally{setBusy(false);}
+  }
+  async function deleteCampaign(id:number) {
+    if(!confirm('Hapus kampanye ini?'))return;
+    try{await api('/api/campaigns?id='+id,{method:'DELETE'});await loadAll();}catch(e){setError(e instanceof Error?e.message:'Gagal menghapus kampanye.');}
+  }
+  async function copy(text:string) { try{await navigator.clipboard.writeText(text);flash('URL berhasil disalin.');}catch{setNotice(text);} }
+
+  const nav = [
+    {id:'overview',label:'Ringkasan',icon:Activity},
+    {id:'records',label:'Kelola Data',icon:ClipboardList},
+    {id:'content',label:'Konten Website',icon:Image},
+    {id:'campaigns',label:'Marketing Campaign',icon:Megaphone},
+  ] as const;
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><Building2 size={22}/></div><div><b>RAN ADMIN</b><small>PT. Risvik Abadi Nugraha</small></div></div>
+      <div className="brand"><div className="brand-mark"><Building2 size={22}/></div><div><b>RAN ADMIN</b><small>PT Rivsik Abadi Nugraha</small></div></div>
       <div className="side-label">MENU UTAMA</div>
-      <div className="nav-item selected"><ClipboardList size={18}/> Kelola Data</div>
-      <div className="nav-item"><Archive size={18}/> Arsip Data</div>
+      {nav.map(n=><button key={n.id} className={'nav-item '+(tab===n.id?'selected':'')} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span></button>)}
       <div className="side-bottom"><div className="secure"><ShieldCheck size={18}/><span><b>Akses Terlindungi</b><small>Admin tunggal terverifikasi</small></span></div><a className="logout" href="/cdn-cgi/access/logout"><LogOut size={17}/> Keluar</a></div>
     </aside>
     <main className="main">
-      <header className="topbar"><div><span className="eyebrow">PANEL ADMINISTRATOR</span><h1>Kelola Data Perusahaan</h1><p>Kelola, perbarui, dan pantau catatan administrasi perusahaan.</p></div><div className="user-pill"><div className="avatar">R</div><span><b>Administrator</b><small>rivsikabadinugraha@gmail.com</small></span></div></header>
-      <section className="stats">
-        <div className="stat-card"><span>Total Data</span><b>{items.length}</b><small><ClipboardList size={14}/> Seluruh catatan tersimpan</small></div>
-        <div className="stat-card"><span>Data Aktif</span><b>{active}</b><small><Activity size={14}/> Status aktif</small></div>
-        <div className="stat-card"><span>Hak Akses</span><b>1 Admin</b><small><ShieldCheck size={14}/> Email terdaftar saja</small></div>
-      </section>
-      <section className="workspace">
-        <div className="section-head"><div><h2>Daftar Data</h2><p>Tambah dan kelola data internal perusahaan.</p></div><button className="primary" onClick={startNew}><Plus size={17}/> Tambah Data</button></div>
-        {error && <div className="error">{error}</div>}
-        <div className="toolbar"><div className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari nama, kategori, atau keterangan..."/></div><button className="refresh" onClick={()=>void load()} disabled={busy}>Muat ulang</button></div>
-        <div className="table-wrap"><table><thead><tr><th>Nama Data</th><th>Kategori</th><th>Keterangan</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody>
-          {filtered.map(item=><tr key={item.id}><td><b>{item.title}</b><small className="mobile-cat">{item.category}</small></td><td>{item.category}</td><td className="desc">{item.description || '—'}</td><td><span className={item.status==='Aktif'?'status active':'status'}>{item.status}</span></td><td>{new Date(item.created_at).toLocaleDateString('id-ID')}</td><td><div className="actions"><button title="Edit" onClick={()=>startEdit(item)}><Pencil size={16}/></button><button title="Hapus" onClick={()=>void remove(item.id)}><Trash2 size={16}/></button></div></td></tr>)}
-          {!filtered.length && <tr><td colSpan={6} className="empty">{busy?'Memuat data...':'Belum ada data. Klik “Tambah Data” untuk mulai.'}</td></tr>}
-        </tbody></table></div>
-        <div className="table-foot">Menampilkan {filtered.length} dari {items.length} data</div>
-      </section>
-      <footer>© {new Date().getFullYear()} PT. Risvik Abadi Nugraha · Sistem Administrasi Internal</footer>
+      <header className="topbar"><div><span className="eyebrow">PANEL ADMINISTRATOR</span><h1>{tab==='overview'?'Ringkasan Dashboard':tab==='records'?'Kelola Data':' '+(tab==='content'?'Kelola Konten Website':'Marketing Campaign')}</h1><p>Kelola website, materi promosi, dan administrasi PT Rivsik Abadi Nugraha.</p></div><div className="user-pill"><div className="avatar">R</div><span><b>Administrator</b><small>rivsikabadinugraha@gmail.com</small></span></div></header>
+      {error&&<div className="error">{error}</div>}{notice&&<div className="notice">{notice}</div>}
+      {tab==='overview'&&<><section className="stats">
+        <div className="stat-card"><span>Total Data</span><b>{items.length}</b><small><ClipboardList size={14}/> Catatan administrasi</small></div>
+        <div className="stat-card"><span>Konten Website</span><b>{content.length}</b><small><Globe size={14}/> Pengaturan konten</small></div>
+        <div className="stat-card"><span>Media Tersimpan</span><b>{media.length}</b><small><Image size={14}/> File gambar di Cloudflare R2</small></div>
+        <div className="stat-card"><span>Kampanye Berjalan</span><b>{runningCampaigns}</b><small><Megaphone size={14}/> Dari {campaigns.length} kampanye</small></div>
+      </section><section className="workspace"><div className="section-head"><div><h2>Akses Cepat</h2><p>Pilih modul yang ingin dikelola.</p></div><button className="refresh" onClick={()=>void loadAll()} disabled={busy}><RefreshCw size={15}/> Muat ulang</button></div><div className="quick-grid">
+        <button onClick={()=>setTab('content')}><Image/><b>Konten Website</b><small>Ubah teks, gambar, dan media</small></button>
+        <button onClick={()=>setTab('campaigns')}><Megaphone/><b>Marketing Campaign</b><small>Rencana promosi dan anggaran</small></button>
+        <button onClick={()=>setTab('records')}><ClipboardList/><b>Kelola Data</b><small>Catatan administrasi</small></button>
+      </div><div className="security-note"><ShieldCheck size={18}/><span>Panel ini dilindungi Cloudflare Access dan validasi email admin pada setiap API.</span></div></section></>}
+      {tab==='records'&&<section className="workspace">
+        <div className="section-head"><div><h2>Daftar Data Administrasi</h2><p>Tambah, ubah, cari, dan hapus data internal.</p></div><button className="primary" onClick={()=>openRecord()}><Plus size={17}/> Tambah Data</button></div>
+        <div className="toolbar"><div className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari nama, kategori, atau keterangan..."/></div><button className="refresh" onClick={()=>void loadAll()} disabled={busy}>Muat ulang</button></div>
+        <div className="table-wrap"><table><thead><tr><th>Nama Data</th><th>Kategori</th><th>Keterangan</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody>{filtered.map(item=><tr key={item.id}><td><b>{item.title}</b><small className="mobile-cat">{item.category}</small></td><td>{item.category}</td><td className="desc">{item.description||'—'}</td><td><span className={item.status==='Aktif'?'status active':'status'}>{item.status}</span></td><td>{new Date(item.created_at).toLocaleDateString('id-ID')}</td><td><div className="actions"><button title="Edit" onClick={()=>openRecord(item)}><Pencil size={16}/></button><button title="Hapus" onClick={()=>void deleteRecord(item.id)}><Trash2 size={16}/></button></div></td></tr>)}{!filtered.length&&<tr><td colSpan={6} className="empty">{busy?'Memuat data...':'Belum ada data. Klik Tambah Data untuk mulai.'}</td></tr>}</tbody></table></div><div className="table-foot">Menampilkan {filtered.length} dari {items.length} data · {active} data aktif</div>
+      </section>}
+      {tab==='content'&&<><section className="workspace">
+        <div className="section-head"><div><h2>Konten Website</h2><p>Ubah teks dan tautan gambar yang digunakan pada halaman publik. Gunakan kunci konten yang tersedia.</p></div><button className="primary" onClick={()=>openContent()}><Plus size={17}/> Tambah Konten</button></div>
+        <div className="content-help"><b>Panduan kunci konten:</b> <code>hero.title</code>, <code>hero.description</code>, <code>hero.image</code>, <code>hero.tagline</code>, <code>about.title</code>, <code>about.description</code>, <code>catalog.title</code>, <code>catalog.description</code>, <code>facilities.title</code>, <code>facilities.description</code>. Untuk foto produk gunakan <code>product.image.ID_PRODUK</code>; foto fasilitas gunakan <code>facility.image.ID_FOTO</code>.</div>
+        <div className="content-list">{content.map(item=><article className="content-row" key={item.content_key}><div className="content-kind">{item.content_type==='image'?<Image/>:<Globe/>}</div><div className="content-detail"><b>{item.content_key}</b><small>{item.content_type==='image'?'Gambar / URL media':item.content_type==='url'?'Tautan':'Teks'} · Diperbarui {new Date(item.updated_at+'Z').toLocaleString('id-ID')}</small><p>{item.content_value}</p>{item.content_type==='image'&&item.content_value&&<img className="content-thumb" src={item.content_value} alt={item.content_key}/>}</div><div className="actions"><button title="Edit" onClick={()=>openContent(item)}><Pencil size={16}/></button><button title="Hapus" onClick={()=>void deleteContent(item.content_key)}><Trash2 size={16}/></button></div></article>)}{!content.length&&<div className="empty">Belum ada konten yang diubah. Tambahkan kunci konten untuk mulai mengatur website.</div>}</div>
+      </section><section className="workspace media-workspace"><div className="section-head"><div><h2>Media Library</h2><p>Unggah gambar baru untuk website. Format JPG, PNG, WEBP, GIF, AVIF · Maksimal 8 MB.</p></div><label className="primary upload-button"><Upload size={17}/> Upload Gambar<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;setBusy(true);try{const url=await uploadImage(f);await copy(url);flash('Gambar diunggah. URL siap ditempel pada kolom konten gambar.');}catch(err){setError(err instanceof Error?err.message:'Upload gagal.');}finally{setBusy(false);e.currentTarget.value='';}}}/></label></div>
+        <div className="media-grid">{media.map(file=><div className="media-card" key={file.key}><img src={mediaUrl(file.key)} alt={file.key}/><div><b title={file.key}>{file.key.split('/').pop()}</b><small>{formatBytes(file.size)} · {file.contentType}</small><div className="media-actions"><button onClick={()=>void copy(mediaUrl(file.key))}><Copy size={14}/> Salin URL</button><button onClick={()=>void copy(mediaUrl(file.key))}><ExternalLink size={14}/> URL</button><button className="danger-link" onClick={async()=>{if(!confirm('Hapus gambar ini dari penyimpanan?'))return;try{await api('/api/media?key='+encodeURIComponent(file.key),{method:'DELETE'});await loadMedia();}catch(err){setError(err instanceof Error?err.message:'Gagal menghapus media.');}}}><Trash2 size={14}/></button></div></div></div>)}{!media.length&&<div className="empty">Belum ada gambar yang diunggah.</div>}</div>
+      </section></>}
+      {tab==='campaigns'&&<section className="workspace">
+        <div className="section-head"><div><h2>Marketing Campaign</h2><p>Rencanakan promosi produk, pengadaan instansi, dan pengenalan merek PT RAN.</p></div><button className="primary" onClick={()=>openCampaign()}><Plus size={17}/> Buat Campaign</button></div>
+        <div className="campaign-summary"><div><span>Total Campaign</span><b>{campaigns.length}</b></div><div><span>Berjalan</span><b>{runningCampaigns}</b></div><div><span>Total Anggaran</span><b>Rp {campaigns.reduce((n,c)=>n+(Number(c.budget)||0),0).toLocaleString('id-ID')}</b></div></div>
+        <div className="campaign-grid">{campaigns.map(c=><article className="campaign-card" key={c.id}>{c.asset_url?<img src={c.asset_url} alt={c.name}/>:<div className="campaign-placeholder"><Megaphone size={28}/></div>}<div className="campaign-body"><div className="campaign-top"><span className={'status '+(c.status==='Berjalan'?'active':'')}>{c.status}</span><span className="campaign-budget">Rp {Number(c.budget||0).toLocaleString('id-ID')}</span></div><h3>{c.name}</h3><p>{c.objective||'Belum ada tujuan kampanye.'}</p><div className="channel-list">{(c.channels||[]).map(ch=><span key={ch}>{ch}</span>)}</div><div className="campaign-dates"><CalendarDays size={14}/>{c.start_date||'Belum dijadwalkan'} {c.end_date?'— '+c.end_date:''}</div><div className="campaign-actions"><button onClick={()=>openCampaign(c)}><Pencil size={15}/> Edit</button><button onClick={()=>void deleteCampaign(c.id)}><Trash2 size={15}/> Hapus</button></div></div></article>)}{!campaigns.length&&<div className="empty">Belum ada campaign. Buat campaign pertama untuk mulai menyusun promosi.</div>}</div>
+      </section>}
+      <footer>© {new Date().getFullYear()} PT Rivsik Abadi Nugraha · Sistem Administrasi Internal</footer>
     </main>
-    {showForm && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowForm(false)}}><form className="modal" onSubmit={save}><div className="modal-head"><div><span className="eyebrow">FORMULIR ADMIN</span><h2>{editing?'Ubah Data':'Tambah Data Baru'}</h2></div><button type="button" className="icon-btn" onClick={()=>setShowForm(false)}><X/></button></div><label>Nama Data<input required maxLength={140} value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Masukkan nama data"/></label><label>Kategori<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option>Umum</option><option>Perusahaan</option><option>Produk</option><option>Dokumen</option><option>Operasional</option><option>Keuangan</option><option>Kontak</option></select></label><label>Keterangan<textarea rows={4} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Keterangan tambahan..."/></label><label>Status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option>Aktif</option><option>Arsip</option><option>Nonaktif</option></select></label><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowForm(false)}>Batal</button><button className="primary" disabled={busy}><FilePlus2 size={17}/>{busy?'Menyimpan...':'Simpan Data'}</button></div></form></div>}
+    {showRecord&&<div className="modal-backdrop"><form className="modal" onSubmit={saveRecord}><div className="modal-head"><div><span className="eyebrow">ADMINISTRASI</span><h2>{editingRecord?'Ubah Data':'Tambah Data Baru'}</h2></div><button type="button" className="icon-btn" onClick={()=>setShowRecord(false)}><X/></button></div><label>Nama Data<input required maxLength={140} value={recordForm.title} onChange={e=>setRecordForm({...recordForm,title:e.target.value})}/></label><label>Kategori<select value={recordForm.category} onChange={e=>setRecordForm({...recordForm,category:e.target.value})}>{['Umum','Perusahaan','Produk','Dokumen','Operasional','Keuangan','Kontak'].map(x=><option key={x}>{x}</option>)}</select></label><label>Keterangan<textarea rows={4} value={recordForm.description} onChange={e=>setRecordForm({...recordForm,description:e.target.value})}/></label><label>Status<select value={recordForm.status} onChange={e=>setRecordForm({...recordForm,status:e.target.value})}><option>Aktif</option><option>Arsip</option><option>Nonaktif</option></select></label><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowRecord(false)}>Batal</button><button className="primary" disabled={busy}><Save size={16}/> Simpan</button></div></form></div>}
+    {showContent&&<div className="modal-backdrop"><form className="modal" onSubmit={saveContent}><div className="modal-head"><div><span className="eyebrow">CONTENT MANAGEMENT</span><h2>Atur Konten Website</h2></div><button type="button" className="icon-btn" onClick={()=>setShowContent(false)}><X/></button></div><label>Kunci Konten<input required maxLength={120} pattern="[a-zA-Z0-9._-]+" value={contentForm.content_key} onChange={e=>setContentForm({...contentForm,content_key:e.target.value})} placeholder="contoh: hero.title"/></label><label>Jenis Konten<select value={contentForm.content_type} onChange={e=>setContentForm({...contentForm,content_type:e.target.value as any})}><option value="text">Teks</option><option value="image">Gambar</option><option value="url">URL / Tautan</option></select></label>{contentForm.content_type==='image'&&<label>Upload Gambar<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;setBusy(true);try{const url=await uploadImage(f);setContentForm(x=>({...x,content_value:url}));}catch(err){setError(err instanceof Error?err.message:'Upload gagal.');}finally{setBusy(false);e.currentTarget.value='';}}}/></label>}<label>Isi Konten{contentForm.content_type==='text'?<textarea rows={5} required value={contentForm.content_value} onChange={e=>setContentForm({...contentForm,content_value:e.target.value})}/>:<input required value={contentForm.content_value} onChange={e=>setContentForm({...contentForm,content_value:e.target.value})} placeholder="URL gambar / tautan"/>}</label>{contentForm.content_type==='image'&&contentForm.content_value&&<img className="modal-preview" src={contentForm.content_value} alt="Pratinjau gambar"/>}<div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowContent(false)}>Batal</button><button className="primary" disabled={busy}><Save size={16}/> Simpan Konten</button></div></form></div>}
+    {showCampaign&&<div className="modal-backdrop"><form className="modal wide-modal" onSubmit={saveCampaign}><div className="modal-head"><div><span className="eyebrow">MARKETING PLANNER</span><h2>{editingCampaign?'Edit Campaign':'Buat Marketing Campaign'}</h2></div><button type="button" className="icon-btn" onClick={()=>setShowCampaign(false)}><X/></button></div><label>Nama Campaign<input required maxLength={160} value={campaignForm.name} onChange={e=>setCampaignForm({...campaignForm,name:e.target.value})} placeholder="Contoh: Promosi Pengadaan Tas Dinas 2027"/></label><label>Tujuan Campaign<textarea rows={2} value={campaignForm.objective} onChange={e=>setCampaignForm({...campaignForm,objective:e.target.value})} placeholder="Target utama dan pesan promosi..."/></label><label>Target Audiens<input value={campaignForm.audience} onChange={e=>setCampaignForm({...campaignForm,audience:e.target.value})} placeholder="Instansi pemerintah, TNI/Polri, perusahaan, distributor..."/></label><div className="field-label">Kanal Promosi</div><div className="channel-checks">{CHANNELS.map(ch=><label key={ch}><input type="checkbox" checked={campaignForm.channels.includes(ch)} onChange={e=>setCampaignForm(x=>({...x,channels:e.target.checked?[...x.channels,ch]:x.channels.filter(v=>v!==ch)}))}/>{ch}</label>)}</div><label>Caption / Materi Promosi<textarea rows={5} value={campaignForm.caption} onChange={e=>setCampaignForm({...campaignForm,caption:e.target.value})} placeholder="Tulis caption promosi atau pesan kampanye..."/></label><label>Gambar Campaign (opsional)<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;setBusy(true);try{const url=await uploadImage(f);setCampaignForm(x=>({...x,asset_url:url}));}catch(err){setError(err instanceof Error?err.message:'Upload gagal.');}finally{setBusy(false);e.currentTarget.value='';}}}/></label>{campaignForm.asset_url&&<img className="modal-preview" src={campaignForm.asset_url} alt="Materi campaign"/>}<label>Anggaran (Rupiah)<input type="number" min="0" step="1000" value={campaignForm.budget} onChange={e=>setCampaignForm({...campaignForm,budget:Number(e.target.value)})}/></label><div className="two-fields"><label>Tanggal Mulai<input type="date" value={campaignForm.start_date} onChange={e=>setCampaignForm({...campaignForm,start_date:e.target.value})}/></label><label>Tanggal Selesai<input type="date" value={campaignForm.end_date} onChange={e=>setCampaignForm({...campaignForm,end_date:e.target.value})}/></label></div><label>Status Campaign<select value={campaignForm.status} onChange={e=>setCampaignForm({...campaignForm,status:e.target.value})}>{['Draft','Terjadwal','Berjalan','Selesai','Dibatalkan'].map(x=><option key={x}>{x}</option>)}</select></label><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowCampaign(false)}>Batal</button><button className="primary" disabled={busy}><Save size={16}/> Simpan Campaign</button></div></form></div>}
   </div>;
 }
