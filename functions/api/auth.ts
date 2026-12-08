@@ -1,4 +1,4 @@
-const ADMIN_EMAIL='rivsikabadinugraha@gmail.com';
+const ADMIN_EMAILS=new Set(['rivsikabadinugraha@gmail.com','risvikabadinugraha@gmail.com']);
 const SALT='qchEy-r79YvhIJw33BKApQ';
 const PASSWORD_HASH='tAlAnpq9pjlqy01nYvSaTJHejq_goYAAs6ntKL0tdJY';
 const json=(data:unknown,status=200,headers?:HeadersInit)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...(headers||{})}});
@@ -19,7 +19,7 @@ export const onRequest=async({request,env}:any)=>{
   if(request.method==='POST'){
    const body=await request.json().catch(()=>({})) as any;
    const email=String(body.email||'').trim().toLowerCase(),password=String(body.password||'');
-   if(email!==ADMIN_EMAIL)return json({error:'Email ini tidak terdaftar sebagai administrator.'},403);
+   if(!ADMIN_EMAILS.has(email))return json({error:'Email ini tidak terdaftar sebagai administrator.'},403);
    if(!await verifyPassword(password))return json({error:'Email atau password tidak sesuai.'},401);
    await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
    await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(Math.floor(Date.now()/1000)).run();
@@ -32,7 +32,7 @@ export const onRequest=async({request,env}:any)=>{
    const token=(request.headers.get('Cookie')||'').split(';').map((x:string)=>x.trim()).find((x:string)=>x.startsWith('ran_admin_session='))?.slice(18)||'';
    if(!token)return json({authenticated:false});
    const row=await env.DB.prepare('SELECT email,expires_at FROM admin_sessions WHERE token_hash=?').bind(await sha(token)).first();
-   return json({authenticated:!!row&&row.email===ADMIN_EMAIL&&Number(row.expires_at)>Date.now()/1000,email:row?.email||null});
+   return json({authenticated:!!row&&ADMIN_EMAILS.has(row.email)&&Number(row.expires_at)>Date.now()/1000,email:row?.email||null});
   }
   if(request.method==='DELETE'){
    const token=(request.headers.get('Cookie')||'').split(';').map((x:string)=>x.trim()).find((x:string)=>x.startsWith('ran_admin_session='))?.slice(18)||'';
