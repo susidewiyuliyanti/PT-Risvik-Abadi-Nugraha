@@ -225,7 +225,7 @@ export function FaqAndContactSection({
                   </div>
                   <p className="mt-2 text-sm text-slate-600">
                     Klik salah satu saluran resmi di bawah ini untuk meneruskan draf pengadaan Anda
-                    langsung ke tim PT. Risvik Abadi Nugraha:
+                    langsung ke tim PT Rivsik Abadi Nugraha:
                   </p>
 
                   <pre className="mt-4 overflow-x-auto rounded-md border border-slate-200 bg-[#F7F8FA] p-4 font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
