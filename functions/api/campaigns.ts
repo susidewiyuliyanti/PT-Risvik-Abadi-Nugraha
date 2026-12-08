@@ -1,6 +1,6 @@
 const ADMIN_EMAIL = 'rivsikabadinugraha@gmail.com';
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
-const authorized = (request: Request) => new URL(request.url).hostname === 'admin.rivsikabadinugraha.com' && (request.headers.get('Cf-Access-Authenticated-User-Email') || '').toLowerCase() === ADMIN_EMAIL;
+const authorized = (request: Request) => ['admin.rivsikabadinugraha.com', 'ran-admin.pages.dev'].includes(new URL(request.url).hostname) && (request.headers.get('Cf-Access-Authenticated-User-Email') || '').toLowerCase() === ADMIN_EMAIL;
 export const onRequest = async ({ request, env }: any) => {
   if (!authorized(request)) return json({ error: 'Akses admin ditolak.' }, 403);
   if (!env.DB) return json({ error: 'Database belum terhubung.' }, 503);
