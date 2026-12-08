@@ -6,8 +6,12 @@ import {
   SERVICE_ADVANTAGES,
   VISION_TEXT,
 } from '../data/companyData';
+import {useSiteContent} from '../context/SiteContentContext';
 
 export function AboutSection() {
+  const cms = useSiteContent();
+  const aboutTitle = cms['about.title'] || 'Mitra Produksi Langsung dari Pabrik Sejak 2005';
+  const aboutDescription = cms['about.description'] || `Didirikan pada tahun 2005 dan dipimpin oleh ${COMPANY_INFO.director}, ${COMPANY_INFO.name} adalah pabrik tas kustom dan perlengkapan dinas di Kabupaten Bandung yang berstatus ${COMPANY_INFO.entityType} dengan modal usaha ${COMPANY_INFO.capital}.`;
   return (
     <section id="tentang" className="border-b border-slate-200 bg-[#F7F8FA] py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -17,18 +21,9 @@ export function AboutSection() {
               Profil Perusahaan
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#091526] sm:text-4xl">
-              Mitra Produksi Langsung dari Pabrik Sejak 2005
+              {aboutTitle}
             </h2>
-            <p className="mt-5 text-base leading-relaxed text-slate-600">
-              Didirikan pada tahun 2005 dan dipimpin oleh{' '}
-              <span className="font-semibold text-slate-900">{COMPANY_INFO.director}</span>,{' '}
-              {COMPANY_INFO.name} adalah pabrik tas kustom dan perlengkapan dinas di Kabupaten
-              Bandung yang berstatus {COMPANY_INFO.entityType} dengan modal usaha{' '}
-              <span className="tabular-nums font-semibold text-slate-900">
-                {COMPANY_INFO.capital}
-              </span>
-              .
-            </p>
+            <p className="mt-5 text-base leading-relaxed text-slate-600">{aboutDescription}</p>
             <p className="mt-4 text-base leading-relaxed text-slate-600">
               Seluruh proses pemotongan pola, penjahitan industri, pemasangan emblem, hingga
               pengecekan akhir (QC) dikerjakan secara internal di workshop kami untuk melayani
