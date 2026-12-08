@@ -13,30 +13,34 @@ async function verifyPassword(password:string){
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},key,256);
  return b64(new Uint8Array(bits))===PASSWORD_HASH;
 }
-export const onRequest=async({request,env}:any)=>{\n try {
- if(!env.DB)return json({error:'Database admin belum terhubung.'},503);
- if(request.method==='POST'){
-  const body=await request.json().catch(()=>({})) as any;
-  const email=String(body.email||'').trim().toLowerCase(),password=String(body.password||'');
-  if(email!==ADMIN_EMAIL)return json({error:'Email ini tidak terdaftar sebagai administrator.'},403);
-  if(!await verifyPassword(password))return json({error:'Email atau password tidak sesuai.'},401);
-  await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
-  await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(Math.floor(Date.now()/1000)).run();
-  const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);const token=b64(bytes);const expires=Math.floor(Date.now()/1000)+28800;
-  await env.DB.prepare('INSERT INTO admin_sessions (token_hash,email,expires_at) VALUES (?,?,?)').bind(await sha(token),email,expires).run();
-  return json({success:true,email},200,{'Set-Cookie':'ran_admin_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800'});
+export const onRequest=async({request,env}:any)=>{
+ try {
+  if(!env.DB)return json({error:'Database admin belum terhubung.'},503);
+  if(request.method==='POST'){
+   const body=await request.json().catch(()=>({})) as any;
+   const email=String(body.email||'').trim().toLowerCase(),password=String(body.password||'');
+   if(email!==ADMIN_EMAIL)return json({error:'Email ini tidak terdaftar sebagai administrator.'},403);
+   if(!await verifyPassword(password))return json({error:'Email atau password tidak sesuai.'},401);
+   await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
+   await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(Math.floor(Date.now()/1000)).run();
+   const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);const token=b64(bytes);const expires=Math.floor(Date.now()/1000)+28800;
+   await env.DB.prepare('INSERT INTO admin_sessions (token_hash,email,expires_at) VALUES (?,?,?)').bind(await sha(token),email,expires).run();
+   return json({success:true,email},200,{'Set-Cookie':'ran_admin_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800'});
+  }
+  if(request.method==='GET'){
+   await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
+   const token=(request.headers.get('Cookie')||'').split(';').map((x:string)=>x.trim()).find((x:string)=>x.startsWith('ran_admin_session='))?.slice(18)||'';
+   if(!token)return json({authenticated:false});
+   const row=await env.DB.prepare('SELECT email,expires_at FROM admin_sessions WHERE token_hash=?').bind(await sha(token)).first();
+   return json({authenticated:!!row&&row.email===ADMIN_EMAIL&&Number(row.expires_at)>Date.now()/1000,email:row?.email||null});
+  }
+  if(request.method==='DELETE'){
+   const token=(request.headers.get('Cookie')||'').split(';').map((x:string)=>x.trim()).find((x:string)=>x.startsWith('ran_admin_session='))?.slice(18)||'';
+   if(token)await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash=?').bind(await sha(token)).run();
+   return json({success:true},200,{'Set-Cookie':'ran_admin_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0'});
+  }
+  return json({error:'Method tidak diizinkan.'},405);
+ } catch(error) {
+  return json({error:'Kesalahan autentikasi server: '+(error instanceof Error?error.message:'unknown')},500);
  }
- if(request.method==='GET'){
-  await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)').run();
-  const token=(request.headers.get('Cookie')||'').split(';').map((x:string)=>x.trim()).find((x:string)=>x.startsWith('ran_admin_session='))?.slice(18)||'';
-  if(!token)return json({authenticated:false});
-  const row=await env.DB.prepare('SELECT email,expires_at FROM admin_sessions WHERE token_hash=?').bind(await sha(token)).first();
-  return json({authenticated:!!row&&row.email===ADMIN_EMAIL&&row.expires_at>Date.now()/1000,email:row?.email||null});
- }
- if(request.method==='DELETE'){
-  const token=(request.headers.get('Cookie')||'').split(';').map((x:string)=>x.trim()).find((x:string)=>x.startsWith('ran_admin_session='))?.slice(18)||'';
-  if(token)await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash=?').bind(await sha(token)).run();
-  return json({success:true},200,{'Set-Cookie':'ran_admin_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0'});
- }
- return json({error:'Method tidak diizinkan.'},405);
 };
