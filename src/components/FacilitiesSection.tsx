@@ -2,8 +2,13 @@ import {useState, useEffect} from 'react';
 import {Building2, CreditCard, Maximize2, X} from 'lucide-react';
 import {COMPANY_INFO, FACILITY_PHOTOS, type FacilityPhoto} from '../data/companyData';
 import {FacilitiesLocationMap} from './FacilitiesLocationMap';
+import {useSiteContent} from '../context/SiteContentContext';
 
 export function FacilitiesSection() {
+  const cms = useSiteContent();
+  const facilityTitle = cms['facilities.title'] || 'Kapasitas Pabrik Mandiri & Kontrol Kualitas Internal';
+  const facilityDescription = cms['facilities.description'] || 'Kunjungan survei lokasi produksi maupun koordinasi sampel dapat dilakukan langsung ke workshop dan kantor operasional kami di Kabupaten Bandung.';
+  const displayPhotos = FACILITY_PHOTOS.map(photo => ({...photo, image: cms['facility.image.' + photo.id] || photo.image}));
   const [zoomPhoto, setZoomPhoto] = useState<FacilityPhoto | null>(null);
 
   useEffect(() => {
@@ -30,16 +35,15 @@ export function FacilitiesSection() {
             Fasilitas &amp; Alamat Operasional
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#091526] sm:text-4xl">
-            Kapasitas Pabrik Mandiri &amp; Kontrol Kualitas Internal
+            {facilityTitle}
           </h2>
           <p className="mt-3 text-base text-slate-600">
-            Kunjungan survei lokasi produksi maupun koordinasi sampel dapat dilakukan langsung ke
-            workshop dan kantor operasional kami di Kabupaten Bandung.
+            {facilityDescription}
           </p>
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-12">
-          {FACILITY_PHOTOS.map((photo, index) => {
+          {displayPhotos.map((photo, index) => {
             const spanClass = index < 2 ? 'md:col-span-6' : 'md:col-span-4';
             return (
               <figure
