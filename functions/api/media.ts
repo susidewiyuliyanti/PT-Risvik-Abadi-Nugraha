@@ -1,5 +1,5 @@
 const ADMIN_EMAIL = 'rivsikabadinugraha@gmail.com';
-const authorized = (request: Request) => (request.headers.get('Cf-Access-Authenticated-User-Email') || '').toLowerCase() === ADMIN_EMAIL;
+const authorized = (request: Request) => new URL(request.url).hostname === 'admin.rivsikabadinugraha.com' && (request.headers.get('Cf-Access-Authenticated-User-Email') || '').toLowerCase() === ADMIN_EMAIL;
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const safeKey = (value: string) => value.startsWith('uploads/') && !value.includes('..') && !value.includes('\\') && value.length < 240;
 export const onRequest = async ({ request, env }: any) => {
