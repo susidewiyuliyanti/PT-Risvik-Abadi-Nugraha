@@ -43,7 +43,7 @@ export const onRequest = async ({request,env}: any) => {
   }
   try {
     const upstream = await fetch(target.toString(), {method:request.method,headers,body});
-    return new Response(await upstream.arrayBuffer(),{status:upstream.status,headers:{'Content-Type':upstream.headers.get('Content-Type') || 'application/json','Cache-Control':'no-store'}});
+    const responseHeaders=new Headers({'Content-Type':upstream.headers.get('Content-Type')||'application/json','Cache-Control':'private, no-store'}); for(const h of ['Content-Disposition','Content-Length','X-Content-Type-Options']){const v=upstream.headers.get(h);if(v)responseHeaders.set(h,v);} return new Response(await upstream.arrayBuffer(),{status:upstream.status,headers:responseHeaders});
   } catch {
     return json({error:'Layanan mailbox Cloudflare belum dapat dijangkau.'},502);
   }
