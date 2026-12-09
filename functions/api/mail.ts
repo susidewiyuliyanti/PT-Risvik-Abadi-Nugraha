@@ -2,7 +2,7 @@ const WORKER = 'https://ran-mailbox.susidewiyuliyanti.workers.dev';
 const OWNER = 'risvikabadinugraha@gmail.com';
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 const enc=(s:string)=>new TextEncoder().encode(s);
-const b64=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+const b64=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function sha(value:string){return b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc(value))));}
 function sessionToken(request:Request){return (request.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('ran_admin_session='))?.slice(18)||'';}
 export const onRequest = async ({request,env}: any) => {
