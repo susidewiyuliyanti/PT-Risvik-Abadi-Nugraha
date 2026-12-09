@@ -12,7 +12,7 @@ export const onRequest = async ({request,env}: any) => {
     const session=await env.DB.prepare('SELECT email,expires_at FROM admin_sessions WHERE token_hash=?').bind(await sha(token)).first();
     if(session&&String(session.email).toLowerCase()===OWNER&&Number(session.expires_at)>Date.now()/1000){
       if(request.method==='GET'&&!incoming.searchParams.has('id')&&incoming.searchParams.get('mailbox')==='all'){
-        const rows=await env.DB.prepare('SELECT id,mailbox,sender,recipient,subject,message_id,in_reply_to,received_at,is_read,folder FROM ran_mail_messages ORDER BY received_at DESC LIMIT 300').all();
+        const rows=await env.DB.prepare('SELECT id,mailbox,sender,recipient,subject,message_id,in_reply_to,received_at,is_read,folder FROM ran_mail_messages ORDER BY received_at DESC').all();
         return json({messages:rows.results||[],admin:OWNER,scope:'all'});
       }
       if(request.method==='GET'&&incoming.searchParams.has('id')){
