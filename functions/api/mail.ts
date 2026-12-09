@@ -15,18 +15,14 @@ export const onRequest = async ({request,env}: any) => {
         const rows=await env.DB.prepare('SELECT id,mailbox,sender,recipient,subject,message_id,in_reply_to,received_at,is_read,folder FROM ran_mail_messages ORDER BY received_at DESC').all();
         return json({messages:rows.results||[],admin:OWNER,scope:'all'});
       }
-      if(request.method==='GET'&&incoming.searchParams.has('id')){
-        const id=incoming.searchParams.get('id')||'';
-        const row=await env.DB.prepare('SELECT * FROM ran_mail_messages WHERE id=?').bind(id).first();
-        if(!row)return json({error:'Pesan tidak ditemukan.'},404);
-        await env.DB.prepare('UPDATE ran_mail_messages SET is_read=1 WHERE id=?').bind(id).run();
-        return json({message:row,raw:''});
-      }
+
       if(request.method==='POST')return json({error:'Akun Owner hanya memiliki akses pemantauan. Kirim email dari mailbox admin masing-masing.'},403);
     }
   }
   let target = new URL(WORKER);
-  if (request.method === 'GET' && incoming.searchParams.has('id')) {
+  if(request.method==='GET'&&incoming.searchParams.has('attachment')){
+    target.pathname='/messages/'+encodeURIComponent(incoming.searchParams.get('id')||'')+'/attachments/'+encodeURIComponent(incoming.searchParams.get('attachment')||'');
+  } else if (request.method === 'GET' && incoming.searchParams.has('id')) {
     target.pathname = '/messages/' + encodeURIComponent(incoming.searchParams.get('id') || '');
   } else if (request.method === 'GET') {
     target.pathname = '/messages';
