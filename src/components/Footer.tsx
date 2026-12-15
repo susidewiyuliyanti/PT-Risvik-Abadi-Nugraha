@@ -79,6 +79,17 @@ export function Footer() {
                     {COMPANY_INFO.domain}
                   </a>
                 </li>
+                <li>
+                  YouTube:{' '}
+                  <a
+                    href="https://www.youtube.com/watch?v=XBXN4P6syzM"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-amber-400"
+                  >
+                    Tonton Video Perusahaan
+                  </a>
+                </li>
                 <li>Bank Resmi: {COMPANY_INFO.bank}</li>
               </ul>
             </div>
